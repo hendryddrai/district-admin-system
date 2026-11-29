@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | District Administration</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">District Admin</div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html" class="active">Dashboard Overview</a></li>
+            <li><a href="#departments">Departments</a></li>
+            <li><a href="#staff">Staff & Officers</a></li>
+            <li><a href="#reports">Reports & Logs</a></li>
+        </ul>
+        <a class="btn-admin-entry" href="admin-login.html">Admin Sign In</a>
+        <button id="logout-btn" class="btn-logout">Sign Out</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <h2>Administration Overview</h2>
+            <div class="user-badge" id="user-display">Loading profile...</div>
+        </header>
+        <p id="auth-notice" class="auth-notice" role="status" aria-live="polite" hidden></p>
+
+        <!-- Summary Metrics -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Requests</h3>
+                <div class="value" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Review</h3>
+                <div class="value" id="stat-pending">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <div class="value" id="stat-progress">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Resolved</h3>
+                <div class="value" id="stat-resolved">0</div>
+            </div>
+        </section>
+
+        <!-- Department Overview -->
+        <section id="departments" class="panel departments-panel">
+            <div class="panel-header">
+                <h3>Department Overview</h3>
+                <span class="section-chip">Live summary</span>
+            </div>
+
+            <div class="department-grid">
+                <article class="department-card">
+                    <div class="department-head">
+                        <div class="department-icon health">H</div>
+                        <div>
+                            <h4>Health</h4>
+                            <p>Medical services</p>
+                        </div>
+                    </div>
+                    <div class="department-metrics">
+                        <div>
+                            <span class="metric-label">Active cases</span>
+                            <strong>24</strong>
+                        </div>
+                        <div>
+                            <span class="metric-label">Resolved</span>
+                            <strong>18</strong>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <span style="width: 72%;"></span>
+                    </div>
+                </article>
+
+                <article class="department-card">
+                    <div class="department-head">
+                        <div class="department-icon education">E</div>
+                        <div>
+                            <h4>Education</h4>
+                            <p>Schools & learning</p>
+                        </div>
+                    </div>
+                    <div class="department-metrics">
+                        <div>
+                            <span class="metric-label">Active cases</span>
+                            <strong>17</strong>
+                        </div>
+                        <div>
+                            <span class="metric-label">Resolved</span>
+                            <strong>22</strong>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <span style="width: 64%;"></span>
+                    </div>
+                </article>
+
+                <article class="department-card">
+                    <div class="department-head">
+                        <div class="department-icon works">W</div>
+                        <div>
+                            <h4>Works & Infrastructure</h4>
+                            <p>Roads & utilities</p>
+                        </div>
+                    </div>
+                    <div class="department-metrics">
+                        <div>
+                            <span class="metric-label">Active cases</span>
+                            <strong>31</strong>
+                        </div>
+                        <div>
+                            <span class="metric-label">Resolved</span>
+                            <strong>14</strong>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <span style="width: 58%;"></span>
+                    </div>
+                </article>
+
+                <article class="department-card">
+                    <div class="department-head">
+                        <div class="department-icon finance">F</div>
+                        <div>
+                            <h4>Finance</h4>
+                            <p>Budget & planning</p>
+                        </div>
+                    </div>
+                    <div class="department-metrics">
+                        <div>
+                            <span class="metric-label">Active cases</span>
+                            <strong>12</strong>
+                        </div>
+                        <div>
+                            <span class="metric-label">Resolved</span>
+                            <strong>20</strong>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <span style="width: 76%;"></span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Staff & Officers -->
+        <section id="staff" class="panel staff-panel">
+            <div class="staff-heading">
+                <div>
+                    <h3>Staff & Officers</h3>
+                    <p>Browse district team members by name or department.</p>
+                </div>
+            </div>
+
+            <div class="staff-toolbar">
+                <label class="staff-search">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="staff-search" type="search" placeholder="Search staff..." aria-label="Search staff by name or role">
+                </label>
+                <label class="staff-filter-label" for="staff-department">Department</label>
+                <select id="staff-department" class="staff-filter">
+                    <option value="all">All departments</option>
+                    <option value="district">District</option>
+                    <option value="health">Health</option>
+                    <option value="education">Education</option>
+                    <option value="works">Works & Infrastructure</option>
+                    <option value="finance">Finance</option>
+                </select>
+            </div>
+
+            <div class="staff-grid">
+                <p class="staff-loading">Loading staff directory...</p>
+            </div>
+            <p id="staff-empty-state" class="staff-empty-state" hidden>No staff match those filters.</p>
+        </section>
+
+        <!-- Service Requests Table -->
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Recent Service Requests</h3>
+                <button id="open-modal-btn" class="btn-action">+ New Request</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tracking Code</th>
+                            <th>Citizen Name</th>
+                            <th>Department</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requests-table-body">
+                        <tr>
+                            <td colspan="5" style="text-align:center;">Loading live records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports & Logs -->
+        <section id="reports" class="panel reports-panel">
+            <div class="panel-header">
+                <h3>Reports & Logs</h3>
+                <span class="section-chip">Updated today</span>
+            </div>
+
+            <div class="report-grid">
+                <div class="report-card">
+                    <span class="report-label">Escalations</span>
+                    <strong>08</strong>
+                    <small>3 critical</small>
+                </div>
+                <div class="report-card">
+                    <span class="report-label">Avg. Response Time</span>
+                    <strong>2.4 days</strong>
+                    <small>Improved by 18%</small>
+                </div>
+                <div class="report-card">
+                    <span class="report-label">Open Complaints</span>
+                    <strong>19</strong>
+                    <small>5 new this week</small>
+                </div>
+                <div class="report-card">
+                    <span class="report-label">Completed Tasks</span>
+                    <strong>126</strong>
+                    <small>Last 7 days</small>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- New Request Modal -->
+<div id="request-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Log New Service Request</h3>
+            <button id="close-modal-btn" class="close-modal">&times;</button>
+        </div>
+        <form id="new-request-form">
+            <div class="form-group">
+                <label>Citizen Full Name</label>
+                <input type="text" id="citizen_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Contact Phone / Email</label>
+                <input type="text" id="contact_info" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Department</label>
+                <select id="dept_id" class="form-control" required>
+                    <option value="Health">Health Department</option>
+                    <option value="Education">Education Department</option>
+                    <option value="Works">Works & Infrastructure</option>
+                    <option value="Finance">Finance & Planning</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" id="subject" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Details</label>
+                <textarea id="details" class="form-control" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Submit Request</button>
+        </form>
+    </div>
+</div>
+
+<script type="module" src="dashboard.js"></script>
+</body>
+</html>

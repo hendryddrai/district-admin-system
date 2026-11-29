@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Sign In | District Administration</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <main class="admin-login-shell">
+        <section class="admin-login-panel" aria-labelledby="admin-login-title">
+            <h1 id="admin-login-title">Administrator Sign In</h1>
+            <p>Use an account with administrator access.</p>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-username">Username</label>
+                    <input id="admin-username" type="email" autocomplete="username" placeholder="Admin email address" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input id="admin-password" type="password" autocomplete="current-password" required>
+                </div>
+                <button id="admin-login-submit" class="admin-login-submit" type="submit">Sign In</button>
+            </form>
+            <p id="admin-login-message" class="admin-login-message" role="status" aria-live="polite"></p>
+            <a class="admin-login-back" href="dashboard.html">Return to user dashboard</a>
+        </section>
+    </main>
+    <script type="module" src="admin-login.js"></script>
+</body>
+</html>

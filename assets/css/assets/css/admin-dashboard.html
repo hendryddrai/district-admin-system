@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management | District Administration</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">District Admin</div>
+            <ul class="nav-links">
+                <li><a href="admin-dashboard.html" class="active">Staff Management</a></li>
+                <li><a href="dashboard.html">User Dashboard</a></li>
+            </ul>
+            <button id="admin-sign-out" class="btn-logout" type="button">Sign Out</button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <h2>Staff Management</h2>
+                <div id="admin-user-display" class="user-badge">Checking administrator access...</div>
+            </header>
+
+            <section class="panel staff-panel" aria-labelledby="staff-heading">
+                <div class="staff-heading">
+                    <div>
+                        <h3 id="staff-heading">Staff & Officers</h3>
+                        <p>Manage staff profiles and department assignments.</p>
+                    </div>
+                    <button id="admin-add-staff" class="btn-action" type="button" hidden>+ Add Staff</button>
+                </div>
+
+                <div class="staff-toolbar">
+                    <label class="staff-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input id="admin-staff-search" type="search" placeholder="Search staff..." aria-label="Search staff by name or role">
+                    </label>
+                    <label class="staff-filter-label" for="admin-staff-department">Department</label>
+                    <select id="admin-staff-department" class="staff-filter">
+                        <option value="all">All departments</option>
+                        <option value="district">District</option>
+                        <option value="health">Health</option>
+                        <option value="education">Education</option>
+                        <option value="works">Works & Infrastructure</option>
+                        <option value="finance">Finance</option>
+                    </select>
+                </div>
+
+                <div id="admin-staff-grid" class="staff-grid">
+                    <p class="staff-loading">Loading staff directory...</p>
+                </div>
+                <p id="admin-staff-message" class="staff-empty-state" role="status" aria-live="polite" hidden></p>
+            </section>
+        </main>
+    </div>
+
+    <div id="admin-staff-modal" class="modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="admin-staff-modal-title">
+            <div class="modal-header">
+                <div>
+                    <h3 id="admin-staff-modal-title">Add Staff Member</h3>
+                    <p id="admin-staff-modal-description" class="modal-description">Add a profile to the district staff directory.</p>
+                </div>
+                <button id="admin-close-modal" class="close-modal" type="button" aria-label="Close">&times;</button>
+            </div>
+            <form id="admin-staff-form">
+                <div class="form-group">
+                    <label for="admin-staff-name">Full name</label>
+                    <input id="admin-staff-name" class="form-control" autocomplete="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-staff-title">Job title</label>
+                    <input id="admin-staff-title" class="form-control" placeholder="e.g. Health Coordinator" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-staff-email">Official email</label>
+                    <input id="admin-staff-email" class="form-control" type="email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-staff-department-input">Department</label>
+                    <select id="admin-staff-department-input" class="form-control" required>
+                        <option value="">Select a department</option>
+                        <option value="district">District</option>
+                        <option value="health">Health</option>
+                        <option value="education">Education</option>
+                        <option value="works">Works & Infrastructure</option>
+                        <option value="finance">Finance</option>
+                    </select>
+                </div>
+                <p id="admin-staff-form-message" class="staff-form-message" role="status" hidden></p>
+                <div class="staff-form-actions">
+                    <button id="admin-cancel-modal" class="btn-secondary" type="button">Cancel</button>
+                    <button id="admin-save-staff" class="btn-primary" type="submit">Add Staff</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="admin-dashboard.js"></script>
+</body>
+</html>

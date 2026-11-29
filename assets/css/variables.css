@@ -1,0 +1,17 @@
+:root {
+    --primary: #1e293b;       /* Deep Slate / Navy */
+    --primary-light: #334155;
+    --accent: #2563eb;        /* Professional Blue */
+    --accent-hover: #1d4ed8;
+    --bg-main: #f8fafc;       /* Light grayish background */
+    --surface: #ffffff;       /* Card / Container white */
+    --text-main: #0f172a;     /* Dark text */
+    --text-muted: #64748b;    /* Muted gray text */
+    --border: #e2e8f0;        /* Subtle border color */
+    --danger: #dc2626;        /* Error red */
+    --success: #16a34a;       /* Success green */
+    
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --radius: 8px;
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
