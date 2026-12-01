@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Department | District Administration</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="department.css">
+</head>
+<body data-department="finance">
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">District Admin</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard Overview</a></li>
+                <li><a href="#finance-overview" class="active">Finance Overview</a></li>
+                <li><a href="#finance-modules">Finance Modules</a></li>
+                <li><a href="#department-staff">Department Staff</a></li>
+                <li><a href="#department-requests">Service Requests</a></li>
+            </ul>
+            <button id="department-logout" class="btn-logout" type="button">Sign Out</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar"><h2>District Finance &amp; Accounting</h2><div id="department-user" class="user-badge">Loading profile...</div></header>
+            <section id="finance-overview" class="department-hero">
+                <div class="department-icon finance" aria-hidden="true">F</div>
+                <div class="department-hero-copy">
+                    <span class="department-eyebrow">DISTRICT FINANCE OFFICE</span>
+                    <h3>Finance &amp; Accounting Operations</h3>
+                    <p>Coordinate local revenue, budgets, expenditure controls, treasury, grants and financial reporting.</p>
+                </div>
+                <a class="department-back-link" href="dashboard.html">&larr; Main dashboard</a>
+            </section>
+            <section class="department-summary">
+                <div class="stat-card"><h3>Total Requests</h3><div id="department-total" class="value">0</div></div>
+                <div class="stat-card"><h3>Pending</h3><div id="department-pending" class="value">0</div></div>
+                <div class="stat-card"><h3>In Progress</h3><div id="department-progress" class="value">0</div></div>
+                <div class="stat-card"><h3>Resolved</h3><div id="department-resolved" class="value">0</div></div>
+            </section>
+            <section id="finance-modules" class="panel health-modules-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Finance &amp; Accounting Modules</h3>
+                        <p class="panel-subtitle">Choose a workspace to capture and review district financial records.</p>
+                    </div>
+                    <span class="section-chip">8 workspaces</span>
+                </div>
+                <div class="health-module-grid">
+                    <a class="health-module-card" href="finance-revenue.html"><span class="health-module-number">01</span><span class="module-card-copy"><strong>Revenue Assessment &amp; Collection</strong><span>Revenue streams, billing references, collector returns and reconciliation exceptions.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="finance-budget.html"><span class="health-module-number">02</span><span class="module-card-copy"><strong>Budgeting &amp; Vote Allocation</strong><span>Annual and multi-year budget proposals, ceilings, allocations and variance tracking.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="finance-commitments.html"><span class="health-module-number">03</span><span class="module-card-copy"><strong>Commitments &amp; Expenditure</strong><span>Requisitions, funds-check references, order/receipt matching and voucher workflow status.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="finance-ledger.html"><span class="health-module-number">04</span><span class="module-card-copy"><strong>General Ledger &amp; Fund Accounting</strong><span>Chart-of-accounts references, journal preparation metadata and close/reconciliation issues.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="finance-treasury.html"><span class="health-module-number">05</span><span class="module-card-copy"><strong>Treasury &amp; Bank Reconciliation</strong><span>Cash-position snapshots, statement reconciliation, payment-batch status and imprests.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="finance-payables.html"><span class="health-module-number">06</span><span class="module-card-copy"><strong>Payables, Payroll &amp; Assets</strong><span>AP aging, controlled payroll reconciliation summaries and fixed-asset accounting.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="finance-grants.html"><span class="health-module-number">07</span><span class="module-card-copy"><strong>Grants &amp; Local Transfers</strong><span>Grant conditions, transfers, recipient accountabilities and unspent-balance tracking.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="finance-audit.html"><span class="health-module-number">08</span><span class="module-card-copy"><strong>Audit, Compliance &amp; Interoperability</strong><span>Control findings, exceptions, access review and integration readiness tracking.</span></span><span class="module-state">Open workspace</span></a>
+                </div>
+                <p class="module-notice">These workspaces are for district record capture and workflow tracking only. They are not an authorized statutory ledger, IFMIS, revenue gateway, bank/payment execution service, payroll, or procurement system. Do not enter bank credentials or unnecessary personal/taxpayer data. Appropriation, approval, posting and payment authority must be configured and independently enforced before production use.</p>
+            </section>
+            <section id="department-staff" class="panel staff-panel">
+                <div class="staff-heading"><div><h3>Department Staff</h3><p>Staff assigned to Finance.</p></div></div>
+                <div id="department-staff-grid" class="staff-grid"><p class="staff-loading">Loading staff...</p></div>
+                <p id="department-staff-message" class="staff-empty-state" hidden></p>
+            </section>
+            <section id="department-requests" class="panel">
+                <div class="panel-header"><h3>Finance Service Requests</h3></div>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Tracking Code</th><th>Citizen Name</th><th>Subject</th><th>Status</th></tr></thead>
+                    <tbody id="department-requests-body"><tr><td colspan="4" style="text-align:center;">Loading requests...</td></tr></tbody></table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script type="module" src="department.js"></script>
+</body>
+</html>

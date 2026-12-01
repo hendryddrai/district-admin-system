@@ -16,6 +16,7 @@ const showLoginButton = document.getElementById('show-login-button');
 const showRegistrationButton = document.getElementById('show-registration-button');
 const loginSubmit = loginForm.querySelector('button[type="submit"]');
 const registerSubmit = document.getElementById('register-submit');
+const departmentSlugs = new Set(['health', 'education', 'works', 'finance']);
 
 function showMessage(element, message, type) {
     element.textContent = message;
@@ -60,6 +61,20 @@ loginForm.addEventListener('submit', async (e) => {
         const userDoc = await getDoc(userDocRef);
 
         if (userDoc.exists()) {
+            const profile = userDoc.data();
+            if (profile.role !== 'admin'
+                && !(profile.role === 'staff'
+                    && profile.status === 'active'
+                    && profile.department_approved === true
+                    && departmentSlugs.has(profile.department))) {
+                await signOut(auth);
+                showMessage(
+                    loginMessage,
+                    'Your account is awaiting department access approval. Contact the system administrator.',
+                    'error'
+                );
+                return;
+            }
             sessionStorage.setItem('dams-login-notice', 'Login successful. Welcome to the dashboard.');
             window.location.href = 'assets/css/assets/css/dashboard.html';
         } else {
@@ -155,7 +170,8 @@ registrationForm.addEventListener('submit', async (event) => {
             job_title: jobTitle,
             department,
             role: 'staff',
-            status: 'active',
+            status: 'pending',
+            department_approved: false,
             created_at: serverTimestamp()
         });
         profileSaved = true;
@@ -169,7 +185,7 @@ registrationForm.addEventListener('submit', async (event) => {
         setRegistrationMode(false);
         showMessage(
             loginMessage,
-            'Registration successful. Sign in to continue to the dashboard.',
+            'Registration request submitted. Department access remains disabled until an administrator reviews and approves your assignment.',
             'success'
         );
     } catch (error) {

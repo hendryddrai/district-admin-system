@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Department Workspace | District Administration</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="department.css">
+</head>
+<body data-department="health">
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">District Admin</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard Overview</a></li>
+                <li><a href="#overview" class="active">Health Overview</a></li>
+                <li><a href="#modules">Health Modules</a></li>
+                <li><a href="#department-staff">Department Staff</a></li>
+                <li><a href="#department-requests">Service Requests</a></li>
+            </ul>
+            <button id="department-logout" class="btn-logout" type="button">Sign Out</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <h2>Health Department</h2>
+                <div id="department-user" class="user-badge">Loading profile...</div>
+            </header>
+            <section id="overview" class="department-hero">
+                <div class="department-icon health" aria-hidden="true">H</div>
+                <div class="department-hero-copy">
+                    <span class="department-eyebrow">DISTRICT HEALTH OFFICE</span>
+                    <h3>Health Operations</h3>
+                    <p>Coordinate health facilities, services, staff and community health across the district.</p>
+                </div>
+                <a class="department-back-link" href="dashboard.html">&larr; Main dashboard</a>
+            </section>
+            <section class="department-summary" aria-label="Health department service request summary">
+                <div class="stat-card"><h3>Health Requests</h3><div id="department-total" class="value">0</div><p class="stat-caption">All recorded requests</p></div>
+                <div class="stat-card"><h3>Pending</h3><div id="department-pending" class="value">0</div><p class="stat-caption">Awaiting review</p></div>
+                <div class="stat-card"><h3>In Progress</h3><div id="department-progress" class="value">0</div><p class="stat-caption">Being worked on</p></div>
+                <div class="stat-card"><h3>Resolved</h3><div id="department-resolved" class="value">0</div><p class="stat-caption">Completed requests</p></div>
+            </section>
+
+            <section id="modules" class="panel health-modules-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Health Department Modules</h3>
+                        <p class="panel-subtitle">A district-wide workspace for facility and community health operations.</p>
+                    </div>
+                    <span class="section-chip">Module overview</span>
+                </div>
+                <div class="health-module-grid" id="health-module-grid">
+                    <a class="health-module-card" href="health-facilities.html" data-module="facility_registry"><span class="health-module-number">01</span><span class="module-card-copy"><strong>Facility Registry &amp; GIS</strong><span>Facilities, ownership, services, catchments and map locations.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="health-service-delivery.html" data-module="hmis"><span class="health-module-number">02</span><span class="module-card-copy"><strong>HMIS &amp; Service Delivery</strong><span>Weekly/monthly service reports, validation and reporting status.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="health-surveillance.html" data-module="idsr"><span class="health-module-number">03</span><span class="module-card-copy"><strong>Disease Surveillance</strong><span>Condition notifications, weekly reports and threshold alerts.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="health-supplies.html" data-module="supply_chain"><span class="health-module-number">04</span><span class="module-card-copy"><strong>Medicines &amp; Supplies</strong><span>Stock on hand, consumption, expiry and requisitions.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="health-workforce.html" data-module="workforce"><span class="health-module-number">05</span><span class="module-card-copy"><strong>Health Workforce</strong><span>Staffing norms, deployment, roster and VHT totals.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="health-finance-partners.html" data-module="finance_partners"><span class="health-module-number">06</span><span class="module-card-copy"><strong>Finance &amp; Partners</strong><span>PHC allocations, releases, expenditure and program coverage.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="health-community.html" data-module="community"><span class="health-module-number">07</span><span class="module-card-copy"><strong>Community Health &amp; Vital Events</strong><span>Aggregated VHT activity, referrals, screening and vital events.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="health-analytics.html" data-module="analytics"><span class="health-module-number">08</span><span class="module-card-copy"><strong>Analytics &amp; Interoperability</strong><span>Data-quality issues, exchange mappings and integration status.</span></span><span class="module-state">Open workspace</span></a>
+                </div>
+                <p class="module-notice">Workspaces store district records in this DMS. DHIS2/EMR connections, mobile offline sync, automated notifications and fine-grained facility permissions require separate configuration and are not represented as active here.</p>
+            </section>
+
+            <section id="health-workspace" class="panel health-workspace" aria-labelledby="health-workspace-title">
+                <div class="panel-header">
+                    <div><h3 id="health-workspace-title">Facility Registry &amp; GIS</h3><p id="health-workspace-description" class="panel-subtitle">Maintain the district facility master list and service coverage.</p></div>
+                    <button id="health-add-record" class="btn-action" type="button">+ Add facility</button>
+                </div>
+                <div class="workspace-toolbar">
+                    <span id="health-record-count" class="section-chip">Loading records...</span>
+                    <span id="health-record-status" class="workspace-sync-status" role="status" aria-live="polite">Connecting to district records...</span>
+                </div>
+                <div id="hmis-report-summary" class="hmis-report-summary" aria-label="HMIS reporting summary" hidden>
+                    <article><span>Total reports</span><strong id="hmis-total-reports">0</strong></article>
+                    <article><span>Submitted</span><strong id="hmis-submitted-reports">0</strong></article>
+                    <article><span>Average completeness</span><strong id="hmis-average-completeness">0%</strong></article>
+                    <article><span>Facility coverage</span><strong id="hmis-reporting-coverage">0%</strong><small id="hmis-coverage-caption">No active reporting period</small></article>
+                    <article><span>Late reports</span><strong id="hmis-late-reports">0</strong></article>
+                </div>
+                <div id="health-form-shell" class="health-form-shell" hidden>
+                    <form id="health-record-form" class="health-record-form">
+                        <div id="health-form-fields" class="health-form-fields"></div>
+                        <p id="health-form-message" class="health-form-message" role="status" aria-live="polite" hidden></p>
+                        <div class="health-form-actions">
+                            <button id="health-cancel-record" class="btn-secondary" type="button">Cancel</button>
+                            <button id="health-save-record" class="btn-primary" type="submit">Save record</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="table-wrap">
+                    <table class="health-record-table">
+                        <thead id="health-record-head"></thead>
+                        <tbody id="health-record-body"><tr><td>Loading district records...</td></tr></tbody>
+                    </table>
+                </div>
+                <p class="module-notice">Do not enter patient names, national identification numbers, clinical narratives, or other directly identifying health data in these district workspaces.</p>
+            </section>
+
+            <section id="department-staff" class="panel staff-panel">
+                <div class="staff-heading"><div><h3>Health Department Staff</h3><p>Staff profiles assigned to the Health department.</p></div></div>
+                <div id="department-staff-grid" class="staff-grid"><p class="staff-loading">Loading staff...</p></div>
+                <p id="department-staff-message" class="staff-empty-state" hidden></p>
+            </section>
+            <section id="department-requests" class="panel">
+                <div class="panel-header">
+                    <div><h3>Health Service Requests</h3><p class="panel-subtitle">Live requests currently recorded for this department.</p></div>
+                    <span class="section-chip">Live records</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Tracking Code</th><th>Citizen Name</th><th>Subject</th><th>Status</th></tr></thead>
+                        <tbody id="department-requests-body"><tr><td colspan="4" style="text-align:center;">Loading requests...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script type="module" src="department.js"></script>
+    <script type="module" src="health-modules.js"></script>
+</body>
+</html>

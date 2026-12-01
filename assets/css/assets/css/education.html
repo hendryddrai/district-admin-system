@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Education Department | District Administration</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="department.css">
+</head>
+<body data-department="education">
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">District Admin</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard Overview</a></li>
+                <li><a href="#education-overview" class="active">Education Overview</a></li>
+                <li><a href="#education-modules">Education Modules</a></li>
+                <li><a href="#department-staff">Department Staff</a></li>
+                <li><a href="#department-requests">Service Requests</a></li>
+            </ul>
+            <button id="department-logout" class="btn-logout" type="button">Sign Out</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar"><h2>Education Department</h2><div id="department-user" class="user-badge">Loading profile...</div></header>
+            <section id="education-overview" class="department-hero">
+                <div class="department-icon education" aria-hidden="true">E</div>
+                <div class="department-hero-copy">
+                    <span class="department-eyebrow">DISTRICT EDUCATION OFFICE</span>
+                    <h3>Education Operations</h3>
+                    <p>Coordinate schools, learners, teachers and education services across the district.</p>
+                </div>
+                <a class="department-back-link" href="dashboard.html">&larr; Main dashboard</a>
+            </section>
+            <section class="department-summary">
+                <div class="stat-card"><h3>Total Requests</h3><div id="department-total" class="value">0</div></div>
+                <div class="stat-card"><h3>Pending</h3><div id="department-pending" class="value">0</div></div>
+                <div class="stat-card"><h3>In Progress</h3><div id="department-progress" class="value">0</div></div>
+                <div class="stat-card"><h3>Resolved</h3><div id="department-resolved" class="value">0</div></div>
+            </section>
+            <section id="education-modules" class="panel health-modules-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Education Department Modules</h3>
+                        <p class="panel-subtitle">Choose a workspace to manage district education records.</p>
+                    </div>
+                    <span class="section-chip">8 workspaces</span>
+                </div>
+                <div class="health-module-grid education-module-grid">
+                    <a class="health-module-card" href="education-schools.html"><span class="health-module-number">01</span><span class="module-card-copy"><strong>School Registry &amp; GIS</strong><span>School master list, ownership, registration, catchments and locations.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="education-learners.html"><span class="health-module-number">02</span><span class="module-card-copy"><strong>Learners, Attendance &amp; SNE</strong><span>Term enrollment, attendance, transfers and protected aggregate support needs.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="education-teachers.html"><span class="health-module-number">03</span><span class="module-card-copy"><strong>Teacher Management (TMIS)</strong><span>Teacher establishment, deployment, subject coverage and attendance summaries.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="education-inspections.html"><span class="health-module-number">04</span><span class="module-card-copy"><strong>Inspection &amp; Governance</strong><span>Inspection visits, quality checks, corrective actions and SMC/BoG oversight.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="education-infrastructure.html"><span class="health-module-number">05</span><span class="module-card-copy"><strong>Infrastructure &amp; Assets</strong><span>Classrooms, desks, WASH, textbooks, assets and school projects.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="education-finance.html"><span class="health-module-number">06</span><span class="module-card-copy"><strong>Grants, Finance &amp; Partners</strong><span>UPE/USE allocations, disbursements, school accountability and partner activity.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="education-assessments.html"><span class="health-module-number">07</span><span class="module-card-copy"><strong>Assessments &amp; Co-Curricular</strong><span>Term assessment summaries, examinations, sports and school activities.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="education-analytics.html"><span class="health-module-number">08</span><span class="module-card-copy"><strong>Analytics &amp; Interoperability</strong><span>Data quality, reporting coverage, access oversight and exchange readiness.</span></span><span class="module-state">Open workspace</span></a>
+                </div>
+                <p class="module-notice">These workspaces store district education records in this DMS. National EMIS, examination-board, payroll/IPPS, biometric attendance and offline mobile integrations are not enabled by these pages. Use aggregate learner data only; do not enter sensitive learner or staff identifiers.</p>
+            </section>
+            <section id="department-staff" class="panel staff-panel">
+                <div class="staff-heading"><div><h3>Department Staff</h3><p>Staff assigned to Education.</p></div></div>
+                <div id="department-staff-grid" class="staff-grid"><p class="staff-loading">Loading staff...</p></div>
+                <p id="department-staff-message" class="staff-empty-state" hidden></p>
+            </section>
+            <section id="department-requests" class="panel">
+                <div class="panel-header"><h3>Education Service Requests</h3></div>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Tracking Code</th><th>Citizen Name</th><th>Subject</th><th>Status</th></tr></thead>
+                    <tbody id="department-requests-body"><tr><td colspan="4" style="text-align:center;">Loading requests...</td></tr></tbody></table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script type="module" src="department.js"></script>
+</body>
+</html>

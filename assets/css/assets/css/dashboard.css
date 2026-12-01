@@ -29,6 +29,10 @@ section[id] {
     background: transparent;
 }
 
+#dashboard-app[hidden] {
+    display: none;
+}
+
 /* Sidebar */
 .sidebar {
     position: sticky;
@@ -320,6 +324,8 @@ section[id] {
     border-radius: 1rem;
     padding: 1.15rem;
     box-shadow: 0 8px 18px rgb(15 23 42 / 0.04);
+    color: inherit;
+    text-decoration: none;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -387,6 +393,14 @@ section[id] {
     border-radius: 999px;
     background: #e2e8f0;
     overflow: hidden;
+}
+
+.department-open {
+    display: block;
+    margin-top: 0.75rem;
+    color: #2563eb;
+    font-size: 0.78rem;
+    font-weight: 700;
 }
 
 .progress-track span {

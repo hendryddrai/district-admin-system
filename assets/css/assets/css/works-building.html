@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building Control &amp; Planning | District Works</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="department.css">
+</head>
+<body data-works-module="building">
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">District Works</div>
+            <ul class="nav-links health-module-nav">
+                <li><a href="works.html">Works Overview</a></li>
+                <li><a href="works-roads.html">Roads, Bridges &amp; GIS</a></li>
+                <li><a href="works-maintenance.html">Road Maintenance</a></li>
+                <li><a href="works-water.html">Water &amp; Sanitation</a></li>
+                <li><a href="works-projects.html">Capital Projects</a></li>
+                <li><a href="works-building.html" class="active">Building Control</a></li>
+                <li><a href="works-fleet.html">Fleet &amp; Workshop</a></li>
+                <li><a href="works-finance.html">Budgets &amp; Partners</a></li>
+                <li><a href="works-analytics.html">Analytics &amp; Interoperability</a></li>
+            </ul>
+            <button id="works-sign-out" class="btn-logout" type="button">Sign Out</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar"><h2>Building Control &amp; Planning</h2><span class="user-badge">Works workspace</span></header>
+            <section id="works-record-workspace" class="panel health-workspace" aria-labelledby="works-workspace-title">
+                <div class="panel-header"><div><h3 id="works-workspace-title">Building Control &amp; Planning</h3><p class="panel-subtitle">Track plan submissions, review status, construction inspections and permit outcomes.</p></div><button id="works-add-record" class="btn-action" type="button">+ Add plan application</button></div>
+                <div class="workspace-toolbar"><span id="works-record-count" class="section-chip">Loading records...</span><span id="works-record-status" class="workspace-sync-status" role="status" aria-live="polite">Connecting to district records...</span></div>
+                <div id="works-form-shell" class="health-form-shell" hidden><form id="works-record-form"><div id="works-form-fields" class="health-form-fields"></div><p id="works-form-message" class="health-form-message" role="status" aria-live="polite" hidden></p><div class="health-form-actions"><button id="works-cancel-record" class="btn-secondary" type="button">Cancel</button><button id="works-save-record" class="btn-primary" type="submit">Save record</button></div></form></div>
+                <div class="table-wrap"><table class="health-record-table"><thead id="works-record-head"></thead><tbody id="works-record-body"><tr><td>Loading district records...</td></tr></tbody></table></div>
+                <p class="module-notice">Application records do not constitute a permit or legal decision. Approval authority, fees, statutory timelines and retention rules must be configured from applicable local law.</p>
+            </section>
+        </main>
+    </div>
+    <script type="module" src="works-modules.js"></script>
+</body>
+</html>

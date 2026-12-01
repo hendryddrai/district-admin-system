@@ -2,11 +2,12 @@
 import { auth, db } from '../../../firebase-config.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { 
-    collection, onSnapshot, query, orderBy, doc, getDoc, where
+    addDoc, collection, onSnapshot, query, orderBy, doc, getDoc, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 // DOM Elements
 const userDisplay = document.getElementById('user-display');
+const dashboardApp = document.getElementById('dashboard-app');
 const logoutBtn = document.getElementById('logout-btn');
 const tableBody = document.getElementById('requests-table-body');
 const modal = document.getElementById('request-modal');
@@ -34,16 +35,35 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
 
-    const userSnap = await getDoc(doc(db, "users", user.uid));
-    if (userSnap.exists()) {
-        const data = userSnap.data();
-        userDisplay.textContent = `${data.fullname} (${data.role.toUpperCase()})`;
-    } else {
-        userDisplay.textContent = user.email;
-    }
+    try {
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        if (!userSnap.exists()) {
+            window.location.href = '../../../../index.html';
+            return;
+        }
 
-    loadLiveRequests();
-    loadLiveStaff();
+        const data = userSnap.data();
+        if (data.role === 'staff'
+            && data.status === 'active'
+            && data.department_approved === true
+            && ['health', 'education', 'works', 'finance'].includes(data.department)) {
+            window.location.href = `${data.department}.html`;
+            return;
+        }
+        if (data.role !== 'admin') {
+            await signOut(auth);
+            window.location.href = '../../../../index.html';
+            return;
+        }
+
+        userDisplay.textContent = `${data.fullname || user.email} (ADMIN)`;
+        dashboardApp.hidden = false;
+        loadLiveRequests();
+        loadLiveStaff();
+    } catch (error) {
+        console.error('Unable to verify dashboard access:', error);
+        window.location.href = '../../../../index.html';
+    }
 });
 
 // 2. Sign Out

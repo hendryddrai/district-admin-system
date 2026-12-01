@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revenue Assessment &amp; Collection | District Finance</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="department.css">
+</head>
+<body data-finance-module="revenue">
+    <div class="app-layout">
+        <aside class="sidebar"><div class="sidebar-brand">District Finance</div><ul class="nav-links health-module-nav">
+            <li><a href="finance.html">Finance Overview</a></li><li><a href="finance-revenue.html" class="active">Revenue</a></li><li><a href="finance-budget.html">Budgeting</a></li><li><a href="finance-commitments.html">Commitments</a></li><li><a href="finance-ledger.html">General Ledger</a></li><li><a href="finance-treasury.html">Treasury</a></li><li><a href="finance-payables.html">Payables &amp; Assets</a></li><li><a href="finance-grants.html">Grants &amp; Transfers</a></li><li><a href="finance-audit.html">Audit &amp; Compliance</a></li>
+        </ul><button id="finance-sign-out" class="btn-logout" type="button">Sign Out</button></aside>
+        <main class="main-content"><header class="topbar"><h2>Revenue Assessment &amp; Collection</h2><span class="user-badge">Finance workspace</span></header>
+            <section id="finance-record-workspace" class="panel health-workspace" aria-labelledby="finance-workspace-title"><div class="panel-header"><div><h3 id="finance-workspace-title">Revenue Assessment &amp; Collection</h3><p class="panel-subtitle">Track authorized revenue streams, billing references, collection returns and reconciliation.</p></div><button id="finance-add-record" class="btn-action" type="button">+ Add revenue record</button></div><div class="workspace-toolbar"><span id="finance-record-count" class="section-chip">Loading records...</span><span id="finance-record-status" class="workspace-sync-status" role="status" aria-live="polite">Connecting to district records...</span></div><div id="finance-form-shell" class="health-form-shell" hidden><form id="finance-record-form"><div id="finance-form-fields" class="health-form-fields"></div><p id="finance-form-message" class="health-form-message" role="status" aria-live="polite" hidden></p><div class="health-form-actions"><button id="finance-cancel-record" class="btn-secondary" type="button">Cancel</button><button id="finance-save-record" class="btn-primary" type="submit">Save record</button></div></form></div><div class="table-wrap"><table class="health-record-table"><thead id="finance-record-head"></thead><tbody id="finance-record-body"><tr><td>Loading district records...</td></tr></tbody></table></div><p class="module-notice">Do not record unofficial receipts or sensitive payer identifiers. This page does not issue statutory bills/receipts or connect to a payment provider.</p></section>
+        </main>
+    </div><script type="module" src="finance-modules.js"></script>
+</body>
+</html>

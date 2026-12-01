@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics &amp; Interoperability | District Health</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="department.css">
+</head>
+<body data-health-module="analytics">
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">District Health</div>
+            <ul class="nav-links health-module-nav">
+                <li><a href="health.html">Health Overview</a></li>
+                <li><a href="health-facilities.html">Facility Registry &amp; GIS</a></li>
+                <li><a href="health-service-delivery.html">HMIS &amp; Service Delivery</a></li>
+                <li><a href="health-surveillance.html">Disease Surveillance</a></li>
+                <li><a href="health-supplies.html">Medicines &amp; Supplies</a></li>
+                <li><a href="health-workforce.html">Health Workforce</a></li>
+                <li><a href="health-finance-partners.html">Finance &amp; Partners</a></li>
+                <li><a href="health-community.html">Community Health</a></li>
+                <li><a href="health-analytics.html" class="active">Analytics &amp; Interoperability</a></li>
+            </ul>
+            <button id="health-module-logout" class="btn-logout" type="button">Sign Out</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar"><h2>Analytics &amp; Interoperability</h2><div id="department-user" class="user-badge">Health workspace</div></header>
+            <section id="health-workspace" class="panel health-workspace" aria-labelledby="health-workspace-title">
+                <div class="panel-header"><div><h3 id="health-workspace-title">Analytics &amp; Interoperability</h3><p id="health-workspace-description" class="panel-subtitle">Track data-quality issues, exchange mappings and integration readiness.</p></div><button id="health-add-record" class="btn-action" type="button">+ Add quality / integration record</button></div>
+                <div class="workspace-toolbar"><span id="health-record-count" class="section-chip">Loading records...</span><span id="health-record-status" class="workspace-sync-status" role="status" aria-live="polite">Connecting to district records...</span></div>
+                <div id="hmis-report-summary" class="hmis-report-summary" hidden><article><span>Total reports</span><strong id="hmis-total-reports">0</strong></article><article><span>Submitted</span><strong id="hmis-submitted-reports">0</strong></article><article><span>Average completeness</span><strong id="hmis-average-completeness">0%</strong></article><article><span>Facility coverage</span><strong id="hmis-reporting-coverage">0%</strong><small id="hmis-coverage-caption"></small></article><article><span>Late reports</span><strong id="hmis-late-reports">0</strong></article></div>
+                <div id="health-form-shell" class="health-form-shell" hidden><form id="health-record-form"><div id="health-form-fields" class="health-form-fields"></div><p id="health-form-message" class="health-form-message" role="status" aria-live="polite" hidden></p><div class="health-form-actions"><button id="health-cancel-record" class="btn-secondary" type="button">Cancel</button><button id="health-save-record" class="btn-primary" type="submit">Save record</button></div></form></div>
+                <div class="table-wrap"><table class="health-record-table"><thead id="health-record-head"></thead><tbody id="health-record-body"><tr><td>Loading records...</td></tr></tbody></table></div>
+                <p class="module-notice">This page tracks integration readiness only. No external HMIS/EMR connection or offline sync is configured by these records.</p>
+            </section>
+        </main>
+    </div>
+    <script type="module" src="health-modules.js"></script>
+</body>
+</html>

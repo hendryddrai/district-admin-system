@@ -8,7 +8,7 @@
 </head>
 <body>
 
-<div class="app-layout">
+<div id="dashboard-app" class="app-layout" hidden>
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-brand">District Admin</div>
@@ -58,7 +58,7 @@
             </div>
 
             <div class="department-grid">
-                <article class="department-card">
+                <a class="department-card" href="health.html">
                     <div class="department-head">
                         <div class="department-icon health">H</div>
                         <div>
@@ -79,9 +79,10 @@
                     <div class="progress-track">
                         <span style="width: 72%;"></span>
                     </div>
-                </article>
+                    <span class="department-open">Open department page &rarr;</span>
+                </a>
 
-                <article class="department-card">
+                <a class="department-card" href="education.html">
                     <div class="department-head">
                         <div class="department-icon education">E</div>
                         <div>
@@ -102,9 +103,10 @@
                     <div class="progress-track">
                         <span style="width: 64%;"></span>
                     </div>
-                </article>
+                    <span class="department-open">Open department page &rarr;</span>
+                </a>
 
-                <article class="department-card">
+                <a class="department-card" href="works.html">
                     <div class="department-head">
                         <div class="department-icon works">W</div>
                         <div>
@@ -125,9 +127,10 @@
                     <div class="progress-track">
                         <span style="width: 58%;"></span>
                     </div>
-                </article>
+                    <span class="department-open">Open department page &rarr;</span>
+                </a>
 
-                <article class="department-card">
+                <a class="department-card" href="finance.html">
                     <div class="department-head">
                         <div class="department-icon finance">F</div>
                         <div>
@@ -148,7 +151,8 @@
                     <div class="progress-track">
                         <span style="width: 76%;"></span>
                     </div>
-                </article>
+                    <span class="department-open">Open department page &rarr;</span>
+                </a>
             </div>
         </section>
 

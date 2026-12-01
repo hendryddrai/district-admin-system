@@ -15,6 +15,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const adminUserDisplay = document.getElementById('admin-user-display');
+const pendingRequestsGrid = document.getElementById('admin-pending-requests');
+const pendingRequestsMessage = document.getElementById('admin-pending-message');
+const pendingRequestsCount = document.getElementById('admin-pending-count');
 const staffGrid = document.getElementById('admin-staff-grid');
 const staffMessage = document.getElementById('admin-staff-message');
 const staffSearch = document.getElementById('admin-staff-search');
@@ -30,6 +33,9 @@ const nameInput = document.getElementById('admin-staff-name');
 const titleInput = document.getElementById('admin-staff-title');
 const emailInput = document.getElementById('admin-staff-email');
 const departmentInput = document.getElementById('admin-staff-department-input');
+const accountAccessControls = document.getElementById('admin-account-access-controls');
+const accountStatusInput = document.getElementById('admin-account-status');
+const departmentApprovedInput = document.getElementById('admin-department-approved');
 const saveStaffButton = document.getElementById('admin-save-staff');
 let editingRecord = null;
 let staffRecords = [];
@@ -123,6 +129,20 @@ function renderStaffDirectory() {
         emailLabel.className = 'staff-email';
         emailLabel.textContent = email;
         info.append(staffName, staffTitle, departmentLabel, emailLabel);
+        if (record.source === 'users') {
+            const accessStatus = document.createElement('span');
+            accessStatus.className = 'staff-department';
+            if (staff.department_approved === true && staff.status === 'active') {
+                accessStatus.textContent = 'Department access approved';
+            } else if (staff.status === 'rejected') {
+                accessStatus.textContent = 'Department access rejected';
+            } else if (staff.status === 'suspended') {
+                accessStatus.textContent = 'Account suspended';
+            } else {
+                accessStatus.textContent = 'Access pending approval';
+            }
+            info.append(accessStatus);
+        }
 
         const actions = document.createElement('div');
         actions.className = 'staff-card-actions';
@@ -155,6 +175,71 @@ function renderStaffDirectory() {
     filterStaff();
 }
 
+function renderAccessRequests() {
+    const requests = staffRecords.filter(({ source, staff }) =>
+        source === 'users'
+        && staff.status !== 'rejected'
+        && staff.status !== 'suspended'
+        && (staff.status !== 'active' || staff.department_approved !== true)
+    );
+    pendingRequestsGrid.replaceChildren();
+    pendingRequestsCount.textContent = `${requests.length} pending`;
+
+    if (requests.length === 0) {
+        pendingRequestsMessage.textContent = 'There are no department access requests awaiting review.';
+        pendingRequestsMessage.hidden = false;
+        return;
+    }
+
+    pendingRequestsMessage.hidden = true;
+    requests.forEach((record) => {
+        const { id, staff } = record;
+        const name = staff.full_name || 'Unnamed staff member';
+        const card = document.createElement('article');
+        card.className = 'staff-card';
+        card.dataset.department = staff.department;
+
+        const avatar = document.createElement('div');
+        avatar.className = `staff-avatar ${staff.department || 'district'}`;
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = name.split(/\s+/).filter(Boolean).slice(0, 2)
+            .map((part) => part[0].toUpperCase()).join('');
+
+        const info = document.createElement('div');
+        info.className = 'staff-info';
+        const nameHeading = document.createElement('h4');
+        nameHeading.textContent = name;
+        const roleLabel = document.createElement('p');
+        roleLabel.textContent = staff.job_title || 'Requested staff role';
+        const emailLabel = document.createElement('span');
+        emailLabel.className = 'staff-email';
+        emailLabel.textContent = staff.email || '';
+        const departmentLabel = document.createElement('span');
+        departmentLabel.className = 'staff-department';
+        departmentLabel.textContent = `Requested department: ${departmentNames[staff.department] || 'Unknown'}`;
+        const statusLabel = document.createElement('span');
+        statusLabel.className = 'staff-department';
+        statusLabel.textContent = `Account status: ${staff.status || 'pending'}`;
+        info.append(nameHeading, roleLabel, emailLabel, departmentLabel, statusLabel);
+
+        const actions = document.createElement('div');
+        actions.className = 'staff-card-actions';
+        const reviewButton = document.createElement('button');
+        reviewButton.type = 'button';
+        reviewButton.className = 'staff-card-action edit';
+        reviewButton.textContent = 'Review & approve';
+        reviewButton.addEventListener('click', () => openEditForm(record));
+        const rejectButton = document.createElement('button');
+        rejectButton.type = 'button';
+        rejectButton.className = 'staff-card-action delete';
+        rejectButton.textContent = 'Reject';
+        rejectButton.addEventListener('click', () => rejectAccessRequest(record));
+        actions.append(reviewButton, rejectButton);
+        card.append(avatar, info, actions);
+        pendingRequestsGrid.append(card);
+    });
+}
+
 function loadStaffDirectory() {
     const roleDepartments = {
         'Health Officer': 'health',
@@ -170,6 +255,7 @@ function loadStaffDirectory() {
     const refresh = () => {
         staffRecords = [...directoryStaff, ...registeredStaff];
         renderStaffDirectory();
+        renderAccessRequests();
     };
 
     onSnapshot(directoryQuery, (snapshot) => {
@@ -195,7 +281,11 @@ function loadStaffDirectory() {
                     full_name: user.fullname,
                     job_title: user.job_title,
                     email: user.email,
-                    department: user.department || roleDepartments[user.job_title] || 'district'
+                    department: user.department || roleDepartments[user.job_title] || 'district',
+                    status: user.status || 'pending',
+                    department_approved: user.department_approved === true,
+                    department_reviewed_by: user.department_reviewed_by || '',
+                    department_reviewed_at: user.department_reviewed_at || null
                 }
             };
         });
@@ -204,6 +294,10 @@ function loadStaffDirectory() {
         console.error('Unable to load registered staff:', error);
         staffMessage.textContent = 'Unable to load registered staff. Check permissions for the users collection.';
         staffMessage.hidden = false;
+        pendingRequestsGrid.replaceChildren();
+        pendingRequestsCount.textContent = 'Unavailable';
+        pendingRequestsMessage.textContent = 'Access requests could not be loaded. Check administrator permissions and Firestore connection.';
+        pendingRequestsMessage.hidden = false;
     });
 }
 
@@ -216,6 +310,7 @@ function setModalVisible(visible) {
         staffFormMessage.textContent = '';
         editingRecord = null;
         emailInput.readOnly = false;
+        accountAccessControls.hidden = true;
         staffModalTitle.textContent = 'Add Staff Member';
         staffModalDescription.textContent = 'Add a profile to the district staff directory.';
         saveStaffButton.textContent = 'Add Staff';
@@ -229,17 +324,52 @@ function openEditForm(record) {
     emailInput.value = record.staff.email || '';
     departmentInput.value = record.staff.department || '';
     emailInput.readOnly = record.source === 'users';
+    accountAccessControls.hidden = record.source !== 'users';
+    if (record.source === 'users') {
+        accountStatusInput.value = record.staff.status || 'pending';
+        departmentApprovedInput.checked = record.staff.department_approved === true;
+    }
     staffModalTitle.textContent = 'Edit Staff Member';
     staffModalDescription.textContent = record.source === 'users'
-        ? 'Update profile details. Login email changes must be handled through Firebase Authentication.'
+        ? 'Review the department assignment and explicitly approve access. Login email changes must be handled through Firebase Authentication.'
         : 'Update this staff directory profile.';
     saveStaffButton.textContent = 'Save Changes';
     setModalVisible(true);
 }
 
+async function rejectAccessRequest(record) {
+    const name = record.staff.full_name || record.staff.email || 'this account';
+    if (!window.confirm(`Reject department access for ${name}? They will not be able to sign in to a department workspace.`)) {
+        return;
+    }
+
+    try {
+        await updateDoc(doc(db, 'users', record.id), {
+            status: 'rejected',
+            department_approved: false,
+            department_reviewed_by: auth.currentUser.uid,
+            department_reviewed_at: serverTimestamp(),
+            updated_at: serverTimestamp()
+        });
+        pendingRequestsMessage.textContent = `Access request for ${name} was rejected.`;
+        pendingRequestsMessage.hidden = false;
+    } catch (error) {
+        console.error('Unable to reject department access request:', error);
+        pendingRequestsMessage.textContent = 'Unable to reject this request. Check administrator permissions and try again.';
+        pendingRequestsMessage.hidden = false;
+    }
+}
+
 addStaffButton.addEventListener('click', () => setModalVisible(true));
 document.getElementById('admin-close-modal').addEventListener('click', () => setModalVisible(false));
 document.getElementById('admin-cancel-modal').addEventListener('click', () => setModalVisible(false));
+departmentApprovedInput.addEventListener('change', () => {
+    if (departmentApprovedInput.checked) accountStatusInput.value = 'active';
+    else if (accountStatusInput.value === 'active') accountStatusInput.value = 'pending';
+});
+accountStatusInput.addEventListener('change', () => {
+    if (accountStatusInput.value !== 'active') departmentApprovedInput.checked = false;
+});
 staffModal.addEventListener('click', (event) => {
     if (event.target === staffModal) setModalVisible(false);
 });
@@ -273,10 +403,22 @@ staffForm.addEventListener('submit', async (event) => {
         const department = departmentInput.value;
 
         if (editingRecord?.source === 'users') {
+            if (departmentApprovedInput.checked
+                && !['health', 'education', 'works', 'finance'].includes(department)) {
+                throw new Error('Assign an approved department before activating this account.');
+            }
             await updateDoc(doc(db, 'users', editingRecord.id), {
                 fullname: fullName,
                 job_title: jobTitle,
                 department,
+                department_approved: departmentApprovedInput.checked,
+                status: departmentApprovedInput.checked
+                    ? 'active'
+                    : accountStatusInput.value === 'suspended' || accountStatusInput.value === 'rejected'
+                        ? accountStatusInput.value
+                        : 'pending',
+                department_reviewed_by: auth.currentUser.uid,
+                department_reviewed_at: serverTimestamp(),
                 updated_at: serverTimestamp()
             });
         } else if (editingRecord) {
@@ -301,7 +443,7 @@ staffForm.addEventListener('submit', async (event) => {
         setModalVisible(false);
     } catch (error) {
         console.error('Unable to save staff profile:', error);
-        staffFormMessage.textContent = 'Unable to save staff profile. Check Firestore permissions and try again.';
+        staffFormMessage.textContent = error.message || 'Unable to save staff profile. Check Firestore permissions and try again.';
         staffFormMessage.hidden = false;
     } finally {
         saveStaffButton.disabled = false;

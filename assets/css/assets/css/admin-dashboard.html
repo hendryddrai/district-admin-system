@@ -23,6 +23,20 @@
                 <div id="admin-user-display" class="user-badge">Checking administrator access...</div>
             </header>
 
+            <section class="panel staff-panel" aria-labelledby="access-requests-heading">
+                <div class="staff-heading">
+                    <div>
+                        <h3 id="access-requests-heading">Department Access Requests</h3>
+                        <p>Review requested departments and approve or reject access without using the Firebase console.</p>
+                    </div>
+                    <span id="admin-pending-count" class="section-chip">Loading requests...</span>
+                </div>
+                <div id="admin-pending-requests" class="staff-grid">
+                    <p class="staff-loading">Loading access requests...</p>
+                </div>
+                <p id="admin-pending-message" class="staff-empty-state" role="status" aria-live="polite" hidden></p>
+            </section>
+
             <section class="panel staff-panel" aria-labelledby="staff-heading">
                 <div class="staff-heading">
                     <div>
@@ -88,6 +102,22 @@
                         <option value="works">Works & Infrastructure</option>
                         <option value="finance">Finance</option>
                     </select>
+                </div>
+                <div id="admin-account-access-controls" hidden>
+                    <div class="form-group">
+                        <label for="admin-account-status">Account status</label>
+                        <select id="admin-account-status" class="form-control">
+                            <option value="pending">Pending</option>
+                            <option value="active">Active</option>
+                            <option value="suspended">Suspended</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <label class="form-group">
+                        <input id="admin-department-approved" type="checkbox">
+                        Approve access to the assigned department
+                    </label>
+                    <p class="modal-description">Approval grants access only to the selected department. Review the person's department before activating access.</p>
                 </div>
                 <p id="admin-staff-form-message" class="staff-form-message" role="status" hidden></p>
                 <div class="staff-form-actions">

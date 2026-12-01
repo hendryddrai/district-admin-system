@@ -10,24 +10,339 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function isApprovedDepartmentStaff(departmentName) {
+      return isSignedIn()
+        && departmentName in ['health', 'education', 'works', 'finance']
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.department_approved == true
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.department == departmentName;
+    }
+
+    function validEducationRecord() {
+      return request.resource.data.keys().hasAll([
+          'module', 'title', 'school', 'period', 'status', 'payload',
+          'created_by', 'updated_by', 'created_at', 'updated_at', 'record_version'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'module', 'title', 'school', 'period', 'status', 'payload',
+          'created_by', 'updated_by', 'created_at', 'updated_at', 'record_version'
+        ])
+        && request.resource.data.module in [
+          'school_registry', 'learner_emis', 'teacher_tmis', 'inspection_governance',
+          'infrastructure_assets', 'school_finance', 'assessment_cocurricular', 'education_analytics'
+        ]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.school is string
+        && request.resource.data.school.size() <= 200
+        && request.resource.data.period is string
+        && request.resource.data.period.size() <= 80
+        && request.resource.data.status is string
+        && request.resource.data.status.size() <= 80
+        && request.resource.data.payload is map
+        && request.resource.data.payload.size() <= 32
+        && request.resource.data.created_by is string
+        && request.resource.data.updated_by == request.auth.uid
+        && request.resource.data.created_at is timestamp
+        && request.resource.data.updated_at == request.time
+        && request.resource.data.record_version is int;
+    }
+
+    function validWorksRecord() {
+      return request.resource.data.keys().hasAll([
+          'module', 'title', 'site', 'period', 'status', 'payload',
+          'created_by', 'updated_by', 'created_at', 'updated_at', 'record_version'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'module', 'title', 'site', 'period', 'status', 'payload',
+          'created_by', 'updated_by', 'created_at', 'updated_at', 'record_version'
+        ])
+        && request.resource.data.module in [
+          'road_registry', 'road_maintenance', 'water_sanitation', 'capital_projects',
+          'building_control', 'fleet_workshop', 'works_finance_partners', 'works_analytics'
+        ]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.site is string
+        && request.resource.data.site.size() <= 200
+        && request.resource.data.period is string
+        && request.resource.data.period.size() <= 80
+        && request.resource.data.status is string
+        && request.resource.data.status.size() <= 80
+        && request.resource.data.payload is map
+        && request.resource.data.payload.size() <= 32
+        && request.resource.data.created_by is string
+        && request.resource.data.updated_by == request.auth.uid
+        && request.resource.data.created_at is timestamp
+        && request.resource.data.updated_at == request.time
+        && request.resource.data.record_version is int;
+    }
+
+    function validFinanceRecord() {
+      return request.resource.data.keys().hasAll([
+          'module', 'title', 'scope', 'period', 'status', 'payload',
+          'created_by', 'updated_by', 'created_at', 'updated_at', 'record_version'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'module', 'title', 'scope', 'period', 'status', 'payload',
+          'created_by', 'updated_by', 'created_at', 'updated_at', 'record_version'
+        ])
+        && request.resource.data.module in [
+          'local_revenue', 'budget_planning', 'commitment_control', 'ledger_controls',
+          'treasury_control', 'payables_assets', 'grants_transfers', 'audit_compliance'
+        ]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.scope is string
+        && request.resource.data.scope.size() <= 200
+        && request.resource.data.period is string
+        && request.resource.data.period.size() <= 80
+        && request.resource.data.status is string
+        && request.resource.data.status.size() <= 100
+        && request.resource.data.payload is map
+        && request.resource.data.payload.size() <= 32
+        && request.resource.data.created_by is string
+        && request.resource.data.updated_by == request.auth.uid
+        && request.resource.data.created_at is timestamp
+        && request.resource.data.updated_at == request.time
+        && request.resource.data.record_version is int;
+    }
+
+    function validHealthRecord() {
+      return request.resource.data.keys().hasAll([
+          'module', 'title', 'facility', 'period', 'status', 'payload',
+          'created_by', 'updated_by', 'created_at', 'updated_at', 'record_version'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'module', 'title', 'facility', 'period', 'status', 'payload',
+          'created_by', 'updated_by', 'created_at', 'updated_at', 'record_version', 'submitted_at'
+        ])
+        && request.resource.data.module in [
+          'facility_registry', 'hmis', 'idsr', 'supply_chain',
+          'workforce', 'finance_partners', 'community', 'analytics'
+        ]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.facility is string
+        && request.resource.data.facility.size() <= 200
+        && request.resource.data.period is string
+        && request.resource.data.period.size() <= 40
+        && request.resource.data.status is string
+        && request.resource.data.status.size() <= 80
+        && request.resource.data.payload is map
+        && request.resource.data.payload.size() <= 24
+        && request.resource.data.created_by is string
+        && request.resource.data.updated_by == request.auth.uid
+        && request.resource.data.created_at is timestamp
+        && request.resource.data.updated_at == request.time
+        && (!request.resource.data.keys().hasAny(['submitted_at'])
+          || request.resource.data.submitted_at is timestamp)
+        && request.resource.data.record_version is int;
+    }
+
     match /users/{userId} {
       allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow list: if isSignedIn() && (isAdmin() || resource.data.role == 'staff');
+      allow list: if isAdmin()
+        || (isApprovedDepartmentStaff(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.department)
+          && resource.data.role == 'staff'
+          && resource.data.status == 'active'
+          && resource.data.department_approved == true
+          && resource.data.department == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.department);
       allow create: if isSignedIn()
         && request.auth.uid == userId
+        && request.resource.data.keys().hasAll([
+          'fullname', 'email', 'job_title', 'department', 'role', 'status',
+          'department_approved', 'created_at'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'fullname', 'email', 'job_title', 'department', 'role', 'status',
+          'department_approved', 'created_at'
+        ])
+        && request.resource.data.fullname is string
+        && request.resource.data.fullname.size() > 0
+        && request.resource.data.job_title is string
+        && request.resource.data.job_title.size() > 0
+        && request.resource.data.department is string
         && request.resource.data.role == 'staff'
-        && request.resource.data.status == 'active'
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.status == 'pending'
+        && request.resource.data.department_approved == false
+        && request.resource.data.department in ['district', 'health', 'education', 'works', 'finance']
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.created_at == request.time;
       allow update, delete: if isAdmin();
     }
 
     match /staff/{staffId} {
-      allow read: if isSignedIn();
+      allow read: if isAdmin()
+        || (isApprovedDepartmentStaff(resource.data.department)
+          && resource.data.department == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.department);
       allow create, update, delete: if isAdmin();
     }
 
     match /service_requests/{requestId} {
-      allow read, create: if isSignedIn();
+      allow create: if isSignedIn();
+      allow read: if isAdmin()
+        || (isApprovedDepartmentStaff('health') && resource.data.dept_id == 'Health')
+        || (isApprovedDepartmentStaff('education') && resource.data.dept_id == 'Education')
+        || (isApprovedDepartmentStaff('works') && resource.data.dept_id == 'Works')
+        || (isApprovedDepartmentStaff('finance') && resource.data.dept_id == 'Finance');
+    }
+
+    match /health_records/{recordId} {
+      allow read: if isAdmin() || isApprovedDepartmentStaff('health');
+      allow create: if (isAdmin() || isApprovedDepartmentStaff('health'))
+        && validHealthRecord()
+        && request.resource.data.created_by == request.auth.uid
+        && request.resource.data.record_version == 1
+        && (request.resource.data.status != 'Submitted'
+          || (request.resource.data.keys().hasAny(['submitted_at'])
+            && request.resource.data.submitted_at == request.time));
+      allow update: if (isAdmin() || isApprovedDepartmentStaff('health'))
+        && validHealthRecord()
+        && request.resource.data.module == resource.data.module
+        && request.resource.data.created_by == resource.data.created_by
+        && request.resource.data.created_at == resource.data.created_at
+        && (request.resource.data.status != 'Submitted'
+          || resource.data.status == 'Submitted'
+          || (request.resource.data.keys().hasAny(['submitted_at'])
+            && request.resource.data.submitted_at == request.time))
+        && (request.resource.data.status != 'Submitted'
+          || resource.data.status != 'Submitted'
+          || (resource.data.keys().hasAny(['submitted_at'])
+            && request.resource.data.keys().hasAny(['submitted_at'])
+            && request.resource.data.submitted_at == resource.data.submitted_at))
+        && (!request.resource.data.keys().hasAny(['submitted_at'])
+          || (resource.data.keys().hasAny(['submitted_at'])
+            && request.resource.data.submitted_at == resource.data.submitted_at)
+          || request.resource.data.submitted_at == request.time)
+        && request.resource.data.record_version == resource.data.record_version + 1;
+      allow delete: if false;
+    }
+
+    match /health_audit/{auditId} {
+      allow create: if (isAdmin() || isApprovedDepartmentStaff('health'))
+        && request.resource.data.keys().hasOnly([
+          'action', 'module', 'record_id', 'actor_id', 'occurred_at', 'summary'
+        ])
+        && request.resource.data.action in ['create', 'update']
+        && request.resource.data.module in [
+          'facility_registry', 'hmis', 'idsr', 'supply_chain',
+          'workforce', 'finance_partners', 'community', 'analytics'
+        ]
+        && request.resource.data.record_id is string
+        && request.resource.data.actor_id == request.auth.uid
+        && request.resource.data.occurred_at == request.time
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 300;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /education_records/{recordId} {
+      allow read: if isAdmin() || isApprovedDepartmentStaff('education');
+      allow create: if (isAdmin() || isApprovedDepartmentStaff('education'))
+        && validEducationRecord()
+        && request.resource.data.created_by == request.auth.uid
+        && request.resource.data.record_version == 1;
+      allow update: if (isAdmin() || isApprovedDepartmentStaff('education'))
+        && validEducationRecord()
+        && request.resource.data.module == resource.data.module
+        && request.resource.data.created_by == resource.data.created_by
+        && request.resource.data.created_at == resource.data.created_at
+        && request.resource.data.record_version == resource.data.record_version + 1;
+      allow delete: if false;
+    }
+
+    match /education_audit/{auditId} {
+      allow create: if (isAdmin() || isApprovedDepartmentStaff('education'))
+        && request.resource.data.keys().hasOnly([
+          'action', 'module', 'record_id', 'actor_id', 'occurred_at', 'summary'
+        ])
+        && request.resource.data.action in ['create', 'update']
+        && request.resource.data.module in [
+          'school_registry', 'learner_emis', 'teacher_tmis', 'inspection_governance',
+          'infrastructure_assets', 'school_finance', 'assessment_cocurricular', 'education_analytics'
+        ]
+        && request.resource.data.record_id is string
+        && request.resource.data.actor_id == request.auth.uid
+        && request.resource.data.occurred_at == request.time
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 300;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /works_records/{recordId} {
+      allow read: if isAdmin() || isApprovedDepartmentStaff('works');
+      allow create: if (isAdmin() || isApprovedDepartmentStaff('works'))
+        && validWorksRecord()
+        && request.resource.data.created_by == request.auth.uid
+        && request.resource.data.record_version == 1;
+      allow update: if (isAdmin() || isApprovedDepartmentStaff('works'))
+        && validWorksRecord()
+        && request.resource.data.module == resource.data.module
+        && request.resource.data.created_by == resource.data.created_by
+        && request.resource.data.created_at == resource.data.created_at
+        && request.resource.data.record_version == resource.data.record_version + 1;
+      allow delete: if false;
+    }
+
+    match /works_audit/{auditId} {
+      allow create: if (isAdmin() || isApprovedDepartmentStaff('works'))
+        && request.resource.data.keys().hasOnly([
+          'action', 'module', 'record_id', 'actor_id', 'occurred_at', 'summary'
+        ])
+        && request.resource.data.action in ['create', 'update']
+        && request.resource.data.module in [
+          'road_registry', 'road_maintenance', 'water_sanitation', 'capital_projects',
+          'building_control', 'fleet_workshop', 'works_finance_partners', 'works_analytics'
+        ]
+        && request.resource.data.record_id is string
+        && request.resource.data.actor_id == request.auth.uid
+        && request.resource.data.occurred_at == request.time
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 300;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /finance_records/{recordId} {
+      allow read: if isAdmin() || isApprovedDepartmentStaff('finance');
+      allow create: if (isAdmin() || isApprovedDepartmentStaff('finance'))
+        && validFinanceRecord()
+        && request.resource.data.created_by == request.auth.uid
+        && request.resource.data.record_version == 1;
+      allow update: if (isAdmin() || isApprovedDepartmentStaff('finance'))
+        && validFinanceRecord()
+        && request.resource.data.module == resource.data.module
+        && request.resource.data.created_by == resource.data.created_by
+        && request.resource.data.created_at == resource.data.created_at
+        && request.resource.data.record_version == resource.data.record_version + 1;
+      allow delete: if false;
+    }
+
+    match /finance_audit/{auditId} {
+      allow create: if (isAdmin() || isApprovedDepartmentStaff('finance'))
+        && request.resource.data.keys().hasOnly([
+          'action', 'module', 'record_id', 'actor_id', 'occurred_at', 'summary'
+        ])
+        && request.resource.data.action in ['create', 'update']
+        && request.resource.data.module in [
+          'local_revenue', 'budget_planning', 'commitment_control', 'ledger_controls',
+          'treasury_control', 'payables_assets', 'grants_transfers', 'audit_compliance'
+        ]
+        && request.resource.data.record_id is string
+        && request.resource.data.actor_id == request.auth.uid
+        && request.resource.data.occurred_at == request.time
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 300;
+      allow read: if isAdmin();
+      allow update, delete: if false;
     }
   }
 }

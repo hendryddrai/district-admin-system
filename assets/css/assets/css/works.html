@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Works & Infrastructure | District Administration</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="department.css">
+</head>
+<body data-department="works">
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">District Admin</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard Overview</a></li>
+                <li><a href="#works-overview" class="active">Works Overview</a></li>
+                <li><a href="#works-modules">Works Modules</a></li>
+                <li><a href="#department-staff">Department Staff</a></li>
+                <li><a href="#department-requests">Service Requests</a></li>
+            </ul>
+            <button id="department-logout" class="btn-logout" type="button">Sign Out</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar"><h2>Department Portal</h2><div id="department-user" class="user-badge">Loading profile...</div></header>
+            <section id="works-overview" class="department-hero">
+                <div class="department-icon works" aria-hidden="true">W</div>
+                <div class="department-hero-copy">
+                    <span class="department-eyebrow">DISTRICT ENGINEER'S OFFICE</span>
+                    <h3>Works &amp; Technical Services</h3>
+                    <p>Coordinate roads, water assets, public works, building control, fleet and infrastructure investment across the district.</p>
+                </div>
+                <a class="department-back-link" href="dashboard.html">&larr; Main dashboard</a>
+            </section>
+            <section class="department-summary">
+                <div class="stat-card"><h3>Total Requests</h3><div id="department-total" class="value">0</div></div>
+                <div class="stat-card"><h3>Pending</h3><div id="department-pending" class="value">0</div></div>
+                <div class="stat-card"><h3>In Progress</h3><div id="department-progress" class="value">0</div></div>
+                <div class="stat-card"><h3>Resolved</h3><div id="department-resolved" class="value">0</div></div>
+            </section>
+            <section id="works-modules" class="panel health-modules-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Works &amp; Technical Services Modules</h3>
+                        <p class="panel-subtitle">Choose a workspace to register assets, record field work and track district infrastructure.</p>
+                    </div>
+                    <span class="section-chip">8 workspaces</span>
+                </div>
+                <div class="health-module-grid">
+                    <a class="health-module-card" href="works-roads.html"><span class="health-module-number">01</span><span class="module-card-copy"><strong>Roads, Bridges &amp; GIS</strong><span>Road and structure register, condition, bottlenecks, coordinates and public-service links.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="works-maintenance.html"><span class="health-module-number">02</span><span class="module-card-copy"><strong>Road Maintenance</strong><span>Work orders, maintenance activities, road gangs, schedules and completion tracking.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="works-water.html"><span class="health-module-number">03</span><span class="module-card-copy"><strong>Water &amp; Sanitation Assets</strong><span>Water points, functionality, sanitation facilities and community maintenance contacts.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="works-projects.html"><span class="health-module-number">04</span><span class="module-card-copy"><strong>Capital Projects &amp; Contracts</strong><span>Project milestones, BoQs, inspections, quality checks, variations and IPC tracking.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="works-building.html"><span class="health-module-number">05</span><span class="module-card-copy"><strong>Building Control &amp; Planning</strong><span>Plan applications, review decisions, construction inspections and occupancy permits.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="works-fleet.html"><span class="health-module-number">06</span><span class="module-card-copy"><strong>Fleet &amp; Workshop</strong><span>Vehicles, plant, operators, fuel, servicing and breakdown downtime records.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="works-finance.html"><span class="health-module-number">07</span><span class="module-card-copy"><strong>Budgets &amp; Partners</strong><span>Sector grants, allocations, expenditures and mapped partner interventions.</span></span><span class="module-state">Open workspace</span></a>
+                    <a class="health-module-card" href="works-analytics.html"><span class="health-module-number">08</span><span class="module-card-copy"><strong>Analytics &amp; Interoperability</strong><span>Data quality, reporting coverage, access oversight and exchange readiness.</span></span><span class="module-state">Open workspace</span></a>
+                </div>
+                <p class="module-notice">These workspaces provide district record capture and review in this DMS. They do not enable national MoWT/MWE exchanges, offline field sync, GIS basemaps, procurement or payment processing. A record or geotagged photo is not by itself evidence that work has been measured, inspected or approved for payment.</p>
+            </section>
+            <section id="department-staff" class="panel staff-panel">
+                <div class="staff-heading"><div><h3>Department Staff</h3><p>Staff assigned to Works & Infrastructure.</p></div></div>
+                <div id="department-staff-grid" class="staff-grid"><p class="staff-loading">Loading staff...</p></div>
+                <p id="department-staff-message" class="staff-empty-state" hidden></p>
+            </section>
+            <section id="department-requests" class="panel">
+                <div class="panel-header"><h3>Works & Infrastructure Service Requests</h3></div>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Tracking Code</th><th>Citizen Name</th><th>Subject</th><th>Status</th></tr></thead>
+                    <tbody id="department-requests-body"><tr><td colspan="4" style="text-align:center;">Loading requests...</td></tr></tbody></table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script type="module" src="department.js"></script>
+</body>
+</html>
