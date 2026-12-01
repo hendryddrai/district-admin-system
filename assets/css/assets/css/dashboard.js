@@ -2,6 +2,7 @@
 import { auth, db } from '../../../firebase-config.js';
 import './branding.js';
 import './navigation.js';
+import { createStaffAvatar } from './staff-avatar.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { 
     addDoc, collection, onSnapshot, query, orderBy, doc, getDoc, serverTimestamp, where
@@ -118,20 +119,11 @@ function loadLiveStaff() {
             const name = typeof staff.full_name === 'string' ? staff.full_name : '';
             const jobTitle = typeof staff.job_title === 'string' ? staff.job_title : '';
             const email = typeof staff.email === 'string' ? staff.email : '';
-            const initials = name
-                .split(/\s+/)
-                .filter(Boolean)
-                .slice(0, 2)
-                .map((part) => part[0].toUpperCase())
-                .join('');
             const card = document.createElement('article');
             card.className = 'staff-card';
             card.dataset.department = staff.department;
 
-            const avatar = document.createElement('div');
-            avatar.className = `staff-avatar ${staff.department}`;
-            avatar.setAttribute('aria-hidden', 'true');
-            avatar.textContent = initials;
+            const avatar = createStaffAvatar(name, staff.department, staff.profile_photo);
 
             const info = document.createElement('div');
             info.className = 'staff-info';
@@ -201,7 +193,8 @@ function loadLiveStaff() {
                     full_name: user.fullname,
                     job_title: user.job_title,
                     email: user.email,
-                    department: user.department || roleDepartments[user.job_title] || 'district'
+                    department: user.department || roleDepartments[user.job_title] || 'district',
+                    profile_photo: user.profile_photo
                 }
             };
         });

@@ -1,6 +1,7 @@
 import { auth, db } from '../../../firebase-config.js';
 import './branding.js';
 import './navigation.js';
+import { createStaffAvatar } from './staff-avatar.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
     collection,
@@ -100,13 +101,9 @@ function loadDepartmentStaff() {
             const name = record.full_name || record.fullname || '';
             const title = record.job_title || '';
             const email = record.email || '';
-            const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
             const card = document.createElement('article');
             card.className = 'staff-card';
-            const avatar = document.createElement('div');
-            avatar.className = `staff-avatar ${slug}`;
-            avatar.setAttribute('aria-hidden', 'true');
-            avatar.textContent = initials;
+            const avatar = createStaffAvatar(name, slug, record.profile_photo);
             const info = document.createElement('div');
             info.className = 'staff-info';
             const staffName = document.createElement('h4');

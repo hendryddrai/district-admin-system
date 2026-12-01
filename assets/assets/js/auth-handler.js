@@ -1,11 +1,13 @@
 // assets/js/auth-handler.js
-import { auth, db } from '../../firebase-config.js';
+import { auth, db, storage } from '../../firebase-config.js';
 import {
     createUserWithEmailAndPassword,
+    deleteUser,
     signInWithEmailAndPassword,
     signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { deleteObject, getDownloadURL, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const loginForm = document.getElementById('login-form');
 const registrationForm = document.getElementById('registration-form');
@@ -16,7 +18,12 @@ const showLoginButton = document.getElementById('show-login-button');
 const showRegistrationButton = document.getElementById('show-registration-button');
 const loginSubmit = loginForm.querySelector('button[type="submit"]');
 const registerSubmit = document.getElementById('register-submit');
+const profilePhotoInput = document.getElementById('register-photo');
+const profilePhotoPreview = document.getElementById('register-photo-preview');
 const departmentSlugs = new Set(['health', 'education', 'works', 'finance']);
+const profilePhotoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const maxProfilePhotoBytes = 5 * 1024 * 1024;
+let profilePhotoPreviewUrl = '';
 
 function showMessage(element, message, type) {
     element.textContent = message;
@@ -39,6 +46,36 @@ function setRegistrationMode(enabled) {
 
 showLoginButton.addEventListener('click', () => setRegistrationMode(false));
 showRegistrationButton.addEventListener('click', () => setRegistrationMode(true));
+
+function clearProfilePhotoPreview() {
+    if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
+    profilePhotoPreviewUrl = '';
+    profilePhotoPreview.removeAttribute('src');
+    profilePhotoPreview.hidden = true;
+}
+
+profilePhotoInput.addEventListener('change', () => {
+    clearProfilePhotoPreview();
+    const file = profilePhotoInput.files[0];
+    if (!file) return;
+
+    if (!profilePhotoTypes.has(file.type)) {
+        profilePhotoInput.value = '';
+        showMessage(registrationMessage, 'Choose a PNG, JPEG, or WebP profile photo.', 'error');
+        return;
+    }
+    if (file.size > maxProfilePhotoBytes) {
+        profilePhotoInput.value = '';
+        showMessage(registrationMessage, 'The profile photo must be 5 MB or smaller.', 'error');
+        return;
+    }
+
+    profilePhotoPreviewUrl = URL.createObjectURL(file);
+    profilePhotoPreview.src = profilePhotoPreviewUrl;
+    profilePhotoPreview.hidden = false;
+    registrationMessage.textContent = '';
+    registrationMessage.className = 'auth-message';
+});
 
 loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -133,7 +170,20 @@ registrationForm.addEventListener('submit', async (event) => {
     const department = roleDepartments[jobTitle] || 'district';
     const password = document.getElementById('register-password').value;
     const confirmPassword = document.getElementById('confirm-password').value;
+    const profilePhotoFile = profilePhotoInput.files[0];
 
+    if (!profilePhotoFile) {
+        showMessage(registrationMessage, 'Choose a profile photo to continue.', 'error');
+        return;
+    }
+    if (!profilePhotoTypes.has(profilePhotoFile.type)) {
+        showMessage(registrationMessage, 'Choose a PNG, JPEG, or WebP profile photo.', 'error');
+        return;
+    }
+    if (profilePhotoFile.size > maxProfilePhotoBytes) {
+        showMessage(registrationMessage, 'The profile photo must be 5 MB or smaller.', 'error');
+        return;
+    }
     if (password.length < 6) {
         showMessage(registrationMessage, 'Choose a password with at least 6 characters.', 'error');
         return;
@@ -147,6 +197,8 @@ registrationForm.addEventListener('submit', async (event) => {
     registerSubmit.disabled = true;
     registerSubmit.textContent = 'Creating account...';
     let createdUser = null;
+    let uploadedPhotoRef = null;
+    let photoUploaded = false;
     let profileSaved = false;
     let registrationStep = 'create your account';
     const pendingTimer = window.setTimeout(() => {
@@ -161,6 +213,14 @@ registrationForm.addEventListener('submit', async (event) => {
         const credential = await createUserWithEmailAndPassword(auth, email, password);
         createdUser = credential.user;
 
+        registrationStep = 'upload your profile photo';
+        registerSubmit.textContent = 'Uploading photo...';
+        showMessage(registrationMessage, 'Account created. Uploading your profile photo...', 'info');
+        uploadedPhotoRef = ref(storage, `profile-photos/${createdUser.uid}`);
+        await uploadBytes(uploadedPhotoRef, profilePhotoFile, { contentType: profilePhotoFile.type });
+        photoUploaded = true;
+        const profilePhotoUrl = await getDownloadURL(uploadedPhotoRef);
+
         registrationStep = 'save your profile';
         registerSubmit.textContent = 'Saving profile...';
         showMessage(registrationMessage, 'Account created. Saving your district profile...', 'info');
@@ -169,6 +229,7 @@ registrationForm.addEventListener('submit', async (event) => {
             email,
             job_title: jobTitle,
             department,
+            profile_photo: profilePhotoUrl,
             role: 'staff',
             status: 'pending',
             department_approved: false,
@@ -181,6 +242,7 @@ registrationForm.addEventListener('submit', async (event) => {
         showMessage(registrationMessage, 'Profile saved. Finishing registration...', 'info');
         await signOut(auth);
         registrationForm.reset();
+        clearProfilePhotoPreview();
         document.getElementById('email').value = email;
         setRegistrationMode(false);
         showMessage(
@@ -190,6 +252,23 @@ registrationForm.addEventListener('submit', async (event) => {
         );
     } catch (error) {
         console.error('Registration Error:', error.code || error);
+        let accountRemoved = false;
+        if (createdUser && !profileSaved) {
+            if (photoUploaded && uploadedPhotoRef) {
+                try {
+                    await deleteObject(uploadedPhotoRef);
+                } catch (cleanupError) {
+                    console.error('Unable to remove the incomplete profile photo upload:', cleanupError);
+                }
+            }
+            try {
+                await deleteUser(createdUser);
+                createdUser = null;
+                accountRemoved = true;
+            } catch (cleanupError) {
+                console.error('Unable to remove the incomplete authentication account:', cleanupError);
+            }
+        }
         if (createdUser) {
             registrationStep = 'sign out the new account';
             try {
@@ -210,6 +289,12 @@ registrationForm.addEventListener('submit', async (event) => {
                     'error'
                 );
             }
+        } else if (accountRemoved) {
+            showMessage(
+                registrationMessage,
+                'Registration could not be completed, so the incomplete account was removed. Please try again.',
+                'error'
+            );
         } else if (error.code === 'auth/email-already-in-use') {
             showMessage(registrationMessage, 'An account already exists for this email. Try signing in instead.', 'error');
         } else if (error.code === 'auth/weak-password') {

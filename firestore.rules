@@ -161,7 +161,7 @@ service cloud.firestore {
         ])
         && request.resource.data.keys().hasOnly([
           'fullname', 'email', 'job_title', 'department', 'role', 'status',
-          'department_approved', 'created_at'
+          'department_approved', 'created_at', 'profile_photo'
         ])
         && request.resource.data.fullname is string
         && request.resource.data.fullname.size() > 0
@@ -173,7 +173,11 @@ service cloud.firestore {
         && request.resource.data.department_approved == false
         && request.resource.data.department in ['district', 'health', 'education', 'works', 'finance']
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.created_at == request.time;
+        && request.resource.data.created_at == request.time
+        && (!request.resource.data.keys().hasAny(['profile_photo'])
+          || (request.resource.data.profile_photo is string
+            && request.resource.data.profile_photo.size() <= 2048
+            && request.resource.data.profile_photo.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/dams-b3e97\\.firebasestorage\\.app/o/profile-photos%2F[^?]+\\?alt=media&token=.+$')));
       allow update, delete: if isAdmin();
     }
 
