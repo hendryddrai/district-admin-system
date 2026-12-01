@@ -23,7 +23,10 @@ const profilePhotoPreview = document.getElementById('register-photo-preview');
 const departmentSlugs = new Set(['health', 'education', 'works', 'finance']);
 const profilePhotoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const maxProfilePhotoBytes = 5 * 1024 * 1024;
+const maxStoredProfilePhotoBytes = 512 * 1024;
+const maxProfilePhotoDimension = 512;
 let profilePhotoPreviewUrl = '';
+let preparedProfilePhoto = null;
 
 function showMessage(element, message, type) {
     element.textContent = message;
@@ -50,11 +53,56 @@ showRegistrationButton.addEventListener('click', () => setRegistrationMode(true)
 function clearProfilePhotoPreview() {
     if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
     profilePhotoPreviewUrl = '';
+    preparedProfilePhoto = null;
     profilePhotoPreview.removeAttribute('src');
     profilePhotoPreview.hidden = true;
 }
 
-profilePhotoInput.addEventListener('change', () => {
+function canvasToBlob(canvas, type, quality) {
+    return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('The profile photo could not be compressed.'));
+        }, type, quality);
+    });
+}
+
+async function encodeProfilePhoto(canvas) {
+    for (const type of ['image/webp', 'image/jpeg']) {
+        for (const quality of [0.82, 0.68, 0.55]) {
+            const blob = await canvasToBlob(canvas, type, quality);
+            if (blob.type !== type) break;
+            if (blob.size <= maxStoredProfilePhotoBytes) return blob;
+        }
+    }
+    return null;
+}
+
+async function prepareProfilePhoto(file) {
+    const bitmap = await createImageBitmap(file);
+    try {
+        let scale = Math.min(1, maxProfilePhotoDimension / Math.max(bitmap.width, bitmap.height));
+        for (let attempt = 0; attempt < 4; attempt++) {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('The browser could not prepare the profile photo.');
+
+            context.fillStyle = '#fff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            const photo = await encodeProfilePhoto(canvas);
+            if (photo) return photo;
+            scale *= 0.75;
+        }
+        throw new Error('The photo could not be reduced enough. Choose a smaller image and try again.');
+    } finally {
+        bitmap.close();
+    }
+}
+
+profilePhotoInput.addEventListener('change', async () => {
     clearProfilePhotoPreview();
     const file = profilePhotoInput.files[0];
     if (!file) return;
@@ -70,11 +118,29 @@ profilePhotoInput.addEventListener('change', () => {
         return;
     }
 
-    profilePhotoPreviewUrl = URL.createObjectURL(file);
-    profilePhotoPreview.src = profilePhotoPreviewUrl;
-    profilePhotoPreview.hidden = false;
-    registrationMessage.textContent = '';
-    registrationMessage.className = 'auth-message';
+    profilePhotoInput.disabled = true;
+    registerSubmit.disabled = true;
+    registerSubmit.textContent = 'Preparing photo...';
+    showMessage(registrationMessage, 'Resizing and compressing your photo for faster upload...', 'info');
+    try {
+        preparedProfilePhoto = await prepareProfilePhoto(file);
+        profilePhotoPreviewUrl = URL.createObjectURL(preparedProfilePhoto);
+        profilePhotoPreview.src = profilePhotoPreviewUrl;
+        profilePhotoPreview.hidden = false;
+        showMessage(
+            registrationMessage,
+            `Photo ready (${Math.max(1, Math.round(preparedProfilePhoto.size / 1024))} KB).`,
+            'info'
+        );
+    } catch (error) {
+        console.error('Unable to prepare profile photo:', error);
+        profilePhotoInput.value = '';
+        showMessage(registrationMessage, error.message || 'Unable to prepare the profile photo.', 'error');
+    } finally {
+        profilePhotoInput.disabled = false;
+        registerSubmit.disabled = false;
+        registerSubmit.textContent = 'Request an Account';
+    }
 });
 
 loginForm.addEventListener('submit', async (e) => {
@@ -171,8 +237,9 @@ registrationForm.addEventListener('submit', async (event) => {
     const password = document.getElementById('register-password').value;
     const confirmPassword = document.getElementById('confirm-password').value;
     const profilePhotoFile = profilePhotoInput.files[0];
+    const profilePhoto = preparedProfilePhoto;
 
-    if (!profilePhotoFile) {
+    if (!profilePhotoFile || !profilePhoto) {
         showMessage(registrationMessage, 'Choose a profile photo to continue.', 'error');
         return;
     }
@@ -196,6 +263,7 @@ registrationForm.addEventListener('submit', async (event) => {
 
     registerSubmit.disabled = true;
     registerSubmit.textContent = 'Creating account...';
+    profilePhotoInput.disabled = true;
     let createdUser = null;
     let uploadedPhotoRef = null;
     let photoUploaded = false;
@@ -215,9 +283,13 @@ registrationForm.addEventListener('submit', async (event) => {
 
         registrationStep = 'upload your profile photo';
         registerSubmit.textContent = 'Uploading photo...';
-        showMessage(registrationMessage, 'Account created. Uploading your profile photo...', 'info');
+        showMessage(
+            registrationMessage,
+            `Account created. Uploading optimized photo (${Math.max(1, Math.round(profilePhoto.size / 1024))} KB)...`,
+            'info'
+        );
         uploadedPhotoRef = ref(storage, `profile-photos/${createdUser.uid}`);
-        await uploadBytes(uploadedPhotoRef, profilePhotoFile, { contentType: profilePhotoFile.type });
+        await uploadBytes(uploadedPhotoRef, profilePhoto, { contentType: profilePhoto.type });
         photoUploaded = true;
         const profilePhotoUrl = await getDownloadURL(uploadedPhotoRef);
 
@@ -324,5 +396,6 @@ registrationForm.addEventListener('submit', async (event) => {
         window.clearTimeout(pendingTimer);
         registerSubmit.disabled = false;
         registerSubmit.textContent = 'Request an Account';
+        profilePhotoInput.disabled = false;
     }
 });
