@@ -1,5 +1,6 @@
 import { auth, db } from '../../../firebase-config.js';
 import './branding.js';
+import './navigation.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
     collection,

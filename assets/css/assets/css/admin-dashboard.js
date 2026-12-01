@@ -16,6 +16,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 import { isValidLogo } from './branding.js';
+import './navigation.js';
 
 const adminUserDisplay = document.getElementById('admin-user-display');
 const pendingRequestsGrid = document.getElementById('admin-pending-requests');
