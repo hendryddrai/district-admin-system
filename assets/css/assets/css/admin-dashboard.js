@@ -10,9 +10,12 @@ import {
     orderBy,
     query,
     serverTimestamp,
+    setDoc,
     updateDoc,
     where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import { isValidLogo } from './branding.js';
 
 const adminUserDisplay = document.getElementById('admin-user-display');
 const pendingRequestsGrid = document.getElementById('admin-pending-requests');
@@ -37,8 +40,20 @@ const accountAccessControls = document.getElementById('admin-account-access-cont
 const accountStatusInput = document.getElementById('admin-account-status');
 const departmentApprovedInput = document.getElementById('admin-department-approved');
 const saveStaffButton = document.getElementById('admin-save-staff');
+const brandingPanel = document.getElementById('admin-branding-panel');
+const brandingForm = document.getElementById('admin-branding-form');
+const logoInput = document.getElementById('admin-logo-file');
+const logoPreview = document.getElementById('admin-logo-preview');
+const brandingMessage = document.getElementById('admin-branding-message');
+const saveLogoButton = document.getElementById('admin-save-logo');
+const removeLogoButton = document.getElementById('admin-remove-logo');
 let editingRecord = null;
 let staffRecords = [];
+let currentLogo = '';
+let selectedLogo = '';
+
+const logoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const maxLogoBytes = 512 * 1024;
 
 const departmentNames = {
     district: 'District',
@@ -63,12 +78,127 @@ onAuthStateChanged(auth, async (user) => {
 
         adminUserDisplay.textContent = `${profile.data().fullname || user.email} (ADMIN)`;
         addStaffButton.hidden = false;
+        brandingPanel.hidden = false;
+        loadBrandingSettings();
         loadStaffDirectory();
     } catch (error) {
         console.error('Unable to verify administrator access:', error);
         staffMessage.textContent = 'Unable to verify administrator access. Check your connection and Firestore rules.';
         staffMessage.hidden = false;
     }
+});
+
+function showBrandingMessage(message, isError = false) {
+    brandingMessage.textContent = message;
+    brandingMessage.classList.toggle('is-error', isError);
+    brandingMessage.hidden = false;
+}
+
+function updateLogoPreview(logo) {
+    logoPreview.hidden = !logo;
+    if (logo) logoPreview.src = logo;
+    else logoPreview.removeAttribute('src');
+    removeLogoButton.disabled = !currentLogo;
+}
+
+async function loadBrandingSettings() {
+    try {
+        const snapshot = await getDoc(doc(db, 'settings', 'branding'));
+        const logo = snapshot.exists() ? snapshot.data().logo : '';
+        currentLogo = isValidLogo(logo) ? logo : '';
+        updateLogoPreview(currentLogo);
+        if (logo && !currentLogo) {
+            showBrandingMessage('The saved logo is invalid. Choose and save a new image to replace it.', true);
+        }
+    } catch (error) {
+        console.error('Unable to load district logo settings:', error);
+        showBrandingMessage('Unable to load logo settings. Check your connection and Firestore rules.', true);
+    }
+}
+
+function readLogoFile(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+            if (typeof reader.result !== 'string') {
+                reject(new Error('The selected image could not be read.'));
+                return;
+            }
+            resolve(reader.result);
+        });
+        reader.addEventListener('error', () => reject(reader.error || new Error('The selected image could not be read.')));
+        reader.readAsDataURL(file);
+    });
+}
+
+async function persistLogo(logo, successMessage) {
+    saveLogoButton.disabled = true;
+    removeLogoButton.disabled = true;
+    try {
+        if (!auth.currentUser) throw new Error('Sign in as an administrator to change the logo.');
+        await setDoc(doc(db, 'settings', 'branding'), {
+            logo,
+            updated_at: serverTimestamp(),
+            updated_by: auth.currentUser.uid
+        });
+        currentLogo = logo;
+        selectedLogo = '';
+        logoInput.value = '';
+        saveLogoButton.disabled = true;
+        updateLogoPreview(currentLogo);
+        showBrandingMessage(successMessage);
+    } catch (error) {
+        console.error('Unable to save district logo:', error);
+        showBrandingMessage(error.message || 'Unable to save the logo. Check administrator permissions and try again.', true);
+        saveLogoButton.disabled = !selectedLogo;
+        removeLogoButton.disabled = !currentLogo;
+    }
+}
+
+logoInput.addEventListener('change', async () => {
+    const file = logoInput.files[0];
+    selectedLogo = '';
+    saveLogoButton.disabled = true;
+    if (!file) return;
+
+    if (!logoTypes.has(file.type)) {
+        logoInput.value = '';
+        updateLogoPreview(currentLogo);
+        showBrandingMessage('Choose a PNG, JPEG, or WebP image.', true);
+        return;
+    }
+    if (file.size > maxLogoBytes) {
+        logoInput.value = '';
+        updateLogoPreview(currentLogo);
+        showBrandingMessage('The logo must be 512 KB or smaller.', true);
+        return;
+    }
+
+    try {
+        selectedLogo = await readLogoFile(file);
+        updateLogoPreview(selectedLogo);
+        saveLogoButton.disabled = false;
+        showBrandingMessage('Preview ready. Save to apply this logo across district workspaces.');
+    } catch (error) {
+        console.error('Unable to read selected district logo:', error);
+        logoInput.value = '';
+        updateLogoPreview(currentLogo);
+        showBrandingMessage(error.message, true);
+    }
+});
+
+brandingForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!selectedLogo) {
+        showBrandingMessage('Choose an image before saving.', true);
+        return;
+    }
+    await persistLogo(selectedLogo, 'Logo saved and applied across district workspaces.');
+});
+
+removeLogoButton.addEventListener('click', async () => {
+    if (!currentLogo || !window.confirm('Remove the current logo and restore the default DA mark?')) return;
+    await persistLogo('', 'Logo removed. The default DA mark is now in use.');
 });
 
 signOutButton.addEventListener('click', async () => {

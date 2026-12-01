@@ -23,6 +23,28 @@
                 <div id="admin-user-display" class="user-badge">Checking administrator access...</div>
             </header>
 
+            <section id="admin-branding-panel" class="panel" aria-labelledby="admin-branding-heading" hidden>
+                <div class="staff-heading">
+                    <div>
+                        <h3 id="admin-branding-heading">Sidebar logo</h3>
+                        <p>Choose the logo shown across district workspaces. PNG, JPEG, or WebP up to 512 KB.</p>
+                    </div>
+                    <img id="admin-logo-preview" class="branding-preview" alt="Logo preview" hidden>
+                </div>
+                <form id="admin-branding-form">
+                    <div class="form-group">
+                        <label for="admin-logo-file">Upload a logo</label>
+                        <input id="admin-logo-file" class="form-control" type="file" accept="image/png,image/jpeg,image/webp">
+                        <p class="branding-help">Transparent images work best. Leave the logo unchanged unless you select a new image.</p>
+                    </div>
+                    <p id="admin-branding-message" class="branding-message" role="status" aria-live="polite" hidden></p>
+                    <div class="branding-actions">
+                        <button id="admin-save-logo" class="btn-primary" type="submit" disabled>Save logo</button>
+                        <button id="admin-remove-logo" class="btn-secondary" type="button" disabled>Use default DA mark</button>
+                    </div>
+                </form>
+            </section>
+
             <section class="panel staff-panel" aria-labelledby="access-requests-heading">
                 <div class="staff-heading">
                     <div>

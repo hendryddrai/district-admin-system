@@ -80,6 +80,18 @@ section[id] {
     box-shadow: 0 10px 18px rgb(37 99 235 / 0.35);
 }
 
+.sidebar-brand.has-logo::before {
+    display: none;
+}
+
+.sidebar-brand-logo {
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.8rem;
+    object-fit: contain;
+}
+
 .nav-links {
     list-style: none;
     flex: 1;

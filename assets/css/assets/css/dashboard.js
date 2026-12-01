@@ -1,5 +1,6 @@
 // assets/js/dashboard.js
 import { auth, db } from '../../../firebase-config.js';
+import './branding.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { 
     addDoc, collection, onSnapshot, query, orderBy, doc, getDoc, serverTimestamp, where
