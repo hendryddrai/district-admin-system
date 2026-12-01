@@ -45,7 +45,7 @@ function getRegistrationErrorMessage(error) {
         'storage/project-not-found': 'Firebase Storage could not find the project. Verify the Firebase configuration.',
         'storage/unauthenticated': 'The Firebase sign-in expired during the photo upload. Sign in again and retry.',
         'storage/retry-limit-exceeded': 'The photo upload stopped after repeated network retries. Check the connection and try again.',
-        'storage/canceled': 'The photo upload timed out after 60 seconds. Check Firebase Storage setup and your connection, then retry.',
+        'storage/canceled': 'The photo upload timed out after 20 seconds. Check Firebase Storage setup and your connection, then retry.',
         'permission-denied': 'Firestore denied the profile save. Publish the updated firestore.rules and try again.'
     };
     return messages[error.code]
@@ -124,7 +124,7 @@ async function prepareProfilePhoto(file) {
 function uploadProfilePhoto(photoRef, photo, onProgress) {
     return new Promise((resolve, reject) => {
         const uploadTask = uploadBytesResumable(photoRef, photo, { contentType: photo.type });
-        const timeoutId = window.setTimeout(() => uploadTask.cancel(), 60000);
+        const timeoutId = window.setTimeout(() => uploadTask.cancel(), 20000);
 
         uploadTask.on('state_changed', (snapshot) => {
             const progress = snapshot.totalBytes === 0
@@ -278,15 +278,15 @@ registrationForm.addEventListener('submit', async (event) => {
     const profilePhotoFile = profilePhotoInput.files[0];
     const profilePhoto = preparedProfilePhoto;
 
-    if (!profilePhotoFile || !profilePhoto) {
-        showMessage(registrationMessage, 'Choose a profile photo to continue.', 'error');
+    if (profilePhotoFile && !profilePhoto) {
+        showMessage(registrationMessage, 'Wait for the profile photo to finish preparing, or remove it to continue without a photo.', 'error');
         return;
     }
-    if (!profilePhotoTypes.has(profilePhotoFile.type)) {
+    if (profilePhotoFile && !profilePhotoTypes.has(profilePhotoFile.type)) {
         showMessage(registrationMessage, 'Choose a PNG, JPEG, or WebP profile photo.', 'error');
         return;
     }
-    if (profilePhotoFile.size > maxProfilePhotoBytes) {
+    if (profilePhotoFile && profilePhotoFile.size > maxProfilePhotoBytes) {
         showMessage(registrationMessage, 'The profile photo must be 5 MB or smaller.', 'error');
         return;
     }
@@ -306,13 +306,14 @@ registrationForm.addEventListener('submit', async (event) => {
     let createdUser = null;
     let uploadedPhotoRef = null;
     let photoUploaded = false;
+    let photoUploadFailed = false;
     let profileSaved = false;
     let photoUploadProgress = 0;
     let registrationStep = 'create your account';
     const pendingTimer = window.setTimeout(() => {
         if (!registerSubmit.disabled) return;
         const message = registrationStep === 'upload your profile photo'
-            ? `Photo upload is still in progress (${photoUploadProgress}%). If it remains at 0%, verify Firebase Storage is enabled and storage.rules is published. The upload will stop after 60 seconds.`
+            ? `Optional photo upload is still in progress (${photoUploadProgress}%). If it remains at 0%, verify Firebase Storage is enabled and storage.rules is published. The upload will stop after 20 seconds.`
             : registrationStep === 'save your profile'
                 ? 'Account created, but Firestore has not acknowledged the profile save. Check your connection, confirm a Firestore database exists, and verify its security rules. Do not retry yet; this account may already exist.'
                 : `Still waiting for Firebase to ${registrationStep}. Check your connection and Firebase configuration.`;
@@ -324,38 +325,56 @@ registrationForm.addEventListener('submit', async (event) => {
         createdUser = credential.user;
 
         registrationStep = 'upload your profile photo';
-        registerSubmit.textContent = 'Uploading photo...';
-        showMessage(
-            registrationMessage,
-            `Account created. Uploading optimized photo (${Math.max(1, Math.round(profilePhoto.size / 1024))} KB)...`,
-            'info'
-        );
-        uploadedPhotoRef = ref(storage, `profile-photos/${createdUser.uid}`);
-        await uploadProfilePhoto(uploadedPhotoRef, profilePhoto, (progress) => {
-            photoUploadProgress = progress;
+        let profilePhotoUrl = '';
+        if (profilePhoto) {
+            registerSubmit.textContent = 'Uploading photo...';
             showMessage(
                 registrationMessage,
-                `Uploading optimized photo (${Math.max(1, Math.round(profilePhoto.size / 1024))} KB): ${progress}%`,
+                `Account created. Uploading optional photo (${Math.max(1, Math.round(profilePhoto.size / 1024))} KB)...`,
                 'info'
             );
-        });
-        photoUploaded = true;
-        const profilePhotoUrl = await getDownloadURL(uploadedPhotoRef);
+            uploadedPhotoRef = ref(storage, `profile-photos/${createdUser.uid}`);
+            try {
+                await uploadProfilePhoto(uploadedPhotoRef, profilePhoto, (progress) => {
+                    photoUploadProgress = progress;
+                    showMessage(
+                        registrationMessage,
+                        `Uploading optional photo (${Math.max(1, Math.round(profilePhoto.size / 1024))} KB): ${progress}%`,
+                        'info'
+                    );
+                });
+                photoUploaded = true;
+                profilePhotoUrl = await getDownloadURL(uploadedPhotoRef);
+            } catch (photoError) {
+                console.error('Unable to upload optional profile photo:', photoError.code || photoError);
+                photoUploadFailed = true;
+                if (photoUploaded) {
+                    try {
+                        await deleteObject(uploadedPhotoRef);
+                        photoUploaded = false;
+                    } catch (cleanupError) {
+                        console.error('Unable to remove the incomplete profile photo upload:', cleanupError);
+                    }
+                }
+                showMessage(registrationMessage, 'Photo upload did not complete. Continuing registration without a photo.', 'info');
+            }
+        }
 
         registrationStep = 'save your profile';
         registerSubmit.textContent = 'Saving profile...';
         showMessage(registrationMessage, 'Account created. Saving your district profile...', 'info');
-        await setDoc(doc(db, 'users', createdUser.uid), {
+        const profile = {
             fullname: fullName,
             email,
             job_title: jobTitle,
             department,
-            profile_photo: profilePhotoUrl,
             role: 'staff',
             status: 'pending',
             department_approved: false,
             created_at: serverTimestamp()
-        });
+        };
+        if (profilePhotoUrl) profile.profile_photo = profilePhotoUrl;
+        await setDoc(doc(db, 'users', createdUser.uid), profile);
         profileSaved = true;
 
         registrationStep = 'sign you out';
@@ -368,7 +387,9 @@ registrationForm.addEventListener('submit', async (event) => {
         setRegistrationMode(false);
         showMessage(
             loginMessage,
-            'Registration request submitted. Department access remains disabled until an administrator reviews and approves your assignment.',
+            photoUploadFailed
+                ? 'Registration request submitted without a profile photo. Department access remains disabled until an administrator reviews and approves your assignment.'
+                : 'Registration request submitted. Department access remains disabled until an administrator reviews and approves your assignment.',
             'success'
         );
     } catch (error) {
