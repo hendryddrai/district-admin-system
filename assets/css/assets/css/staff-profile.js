@@ -22,24 +22,31 @@ export function createStaffProfileEditor(user, profile, userDisplay) {
     const topbar = document.querySelector('.topbar');
     const navLinks = document.querySelector('.sidebar .nav-links');
     if (!topbar || !navLinks) throw new Error('Department navigation is incomplete.');
-    if (topbar.querySelector('.staff-profile-open')) return;
+    if (document.getElementById('staff-profile-dialog')) return;
 
-    const openButton = createElement('button', 'btn-action staff-profile-open', 'Edit my profile');
+    let openButton = topbar.querySelector('.staff-profile-open');
+    if (!openButton) {
+        openButton = createElement('button', 'btn-action staff-profile-open', 'Edit my profile');
+        topbar.append(openButton);
+    }
     openButton.type = 'button';
+    openButton.textContent = 'Edit my profile';
     openButton.setAttribute('aria-haspopup', 'dialog');
     openButton.setAttribute('aria-controls', 'staff-profile-dialog');
-    topbar.append(openButton);
 
     const dialog = createElement('dialog', 'staff-profile-dialog');
     dialog.id = 'staff-profile-dialog';
     dialog.setAttribute('aria-labelledby', 'staff-profile-title');
+    const canEditJobTitle = profile.role === 'staff';
     const form = createElement('form', 'staff-profile-form');
     const heading = createElement('h2', '', 'Update your profile');
     heading.id = 'staff-profile-title';
     const description = createElement(
         'p',
         'staff-profile-description',
-        'Update your name, job title, and profile photo. Email, department, and account access are managed by an administrator.'
+        canEditJobTitle
+            ? 'Update your name, job title, and profile photo. Email, department, and account access are managed by an administrator.'
+            : 'Update your name and profile photo. Email and account access are managed by an administrator.'
     );
 
     const photoRow = createElement('div', 'staff-profile-photo-row');
@@ -61,9 +68,10 @@ export function createStaffProfileEditor(user, profile, userDisplay) {
     const jobTitleLabel = createElement('label', 'staff-profile-field', 'Job title');
     const jobTitleInput = document.createElement('input');
     jobTitleInput.type = 'text';
-    jobTitleInput.required = true;
+    jobTitleInput.required = canEditJobTitle;
     jobTitleInput.maxLength = 120;
     jobTitleLabel.append(jobTitleInput);
+    jobTitleLabel.hidden = !canEditJobTitle;
 
     const message = createElement('p', 'staff-profile-message');
     message.setAttribute('role', 'status');
@@ -176,8 +184,10 @@ export function createStaffProfileEditor(user, profile, userDisplay) {
         const fullname = nameInput.value.trim();
         const jobTitle = jobTitleInput.value.trim();
         const photo = photoInput.files[0];
-        if (!fullname || !jobTitle) {
-            setMessage(message, 'Enter both your full name and job title.', 'error');
+        if (!fullname || (canEditJobTitle && !jobTitle)) {
+            setMessage(message, canEditJobTitle
+                ? 'Enter both your full name and job title.'
+                : 'Enter your full name.', 'error');
             return;
         }
         if (photo && (!profilePhotoTypes.has(photo.type) || photo.size > maxProfilePhotoBytes)) {
@@ -198,9 +208,9 @@ export function createStaffProfileEditor(user, profile, userDisplay) {
         try {
             const updates = {
                 fullname,
-                job_title: jobTitle,
                 profile_updated_at: serverTimestamp()
             };
+            if (canEditJobTitle) updates.job_title = jobTitle;
             if (photo) {
                 updates.profile_photo = await uploadProfilePhoto(user.uid, photo);
             }
@@ -208,7 +218,7 @@ export function createStaffProfileEditor(user, profile, userDisplay) {
             setMessage(message, photo ? 'Saving your profile...' : 'Updating your profile...', 'info');
             await updateDoc(doc(db, 'users', user.uid), updates);
             profile.fullname = fullname;
-            profile.job_title = jobTitle;
+            if (canEditJobTitle) profile.job_title = jobTitle;
             if (updates.profile_photo) profile.profile_photo = updates.profile_photo;
             userDisplay.textContent = `${fullname} (${profile.role.toUpperCase()})`;
             photoInput.value = '';

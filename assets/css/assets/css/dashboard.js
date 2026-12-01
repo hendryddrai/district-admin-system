@@ -3,6 +3,7 @@ import { auth, db } from '../../../firebase-config.js';
 import './branding.js';
 import './navigation.js';
 import { createStaffAvatar } from './staff-avatar.js';
+import { createStaffProfileEditor } from './staff-profile.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { 
     addDoc, collection, onSnapshot, query, orderBy, doc, getDoc, serverTimestamp, where
@@ -60,6 +61,7 @@ onAuthStateChanged(auth, async (user) => {
         }
 
         userDisplay.textContent = `${data.fullname || user.email} (ADMIN)`;
+        createStaffProfileEditor(user, data, userDisplay);
         dashboardApp.hidden = false;
         loadLiveRequests();
         loadLiveStaff();
