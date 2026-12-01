@@ -19,6 +19,34 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.department == departmentName;
     }
 
+    function validProfilePhoto(userId) {
+      return !request.resource.data.keys().hasAny(['profile_photo'])
+        || (request.resource.data.profile_photo is string
+          && request.resource.data.profile_photo.size() <= 2048
+          && (request.resource.data.profile_photo.matches(
+              '^https://firebasestorage\\.googleapis\\.com/v0/b/dams-b3e97\\.firebasestorage\\.app/o/profile-photos%2F'
+                + userId + '\\?alt=media&token=.+$')
+            || request.resource.data.profile_photo == userId + '/avatar'));
+    }
+
+    function validStaffProfileUpdate(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fullname', 'job_title', 'profile_photo', 'profile_updated_at'
+        ])
+        && request.resource.data.fullname is string
+        && request.resource.data.fullname.size() > 0
+        && request.resource.data.fullname.size() <= 120
+        && request.resource.data.job_title is string
+        && request.resource.data.job_title.size() > 0
+        && request.resource.data.job_title.size() <= 120
+        && request.resource.data.profile_updated_at == request.time
+        && resource.data.role == 'staff'
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['profile_photo'])
+          || validProfilePhoto(userId));
+    }
+
     function validEducationRecord() {
       return request.resource.data.keys().hasAll([
           'module', 'title', 'school', 'period', 'status', 'payload',
@@ -174,11 +202,9 @@ service cloud.firestore {
         && request.resource.data.department in ['district', 'health', 'education', 'works', 'finance']
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.created_at == request.time
-        && (!request.resource.data.keys().hasAny(['profile_photo'])
-          || (request.resource.data.profile_photo is string
-            && request.resource.data.profile_photo.size() <= 2048
-            && request.resource.data.profile_photo.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/dams-b3e97\\.firebasestorage\\.app/o/profile-photos%2F[^?]+\\?alt=media&token=.+$')));
-      allow update, delete: if isAdmin();
+        && validProfilePhoto(userId);
+      allow update: if isAdmin() || validStaffProfileUpdate(userId);
+      allow delete: if isAdmin();
     }
 
     match /staff/{staffId} {

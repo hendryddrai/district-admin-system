@@ -536,7 +536,7 @@ section[id] {
 
 .staff-card {
     display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr);
+    grid-template-columns: 4rem minmax(0, 1fr);
     align-items: center;
     gap: 0.9rem;
     background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
@@ -618,13 +618,14 @@ section[id] {
 .staff-avatar {
     display: grid;
     place-items: center;
-    flex: 0 0 2.8rem;
-    width: 2.8rem;
-    height: 2.8rem;
+    flex: 0 0 4rem;
+    width: 4rem;
+    height: 4rem;
     border-radius: 50%;
     color: white;
     font-weight: 700;
     font-size: 0.82rem;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 4px #e2e8f0;
 }
 
 .staff-avatar.blue { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
@@ -646,6 +647,7 @@ section[id] {
 
 .staff-info {
     flex: 1;
+    min-width: 0;
 }
 
 .staff-info h4 {
@@ -672,6 +674,10 @@ section[id] {
     color: var(--text-muted);
     font-size: 0.72rem;
     overflow-wrap: anywhere;
+}
+
+.staff-info .mini-badge {
+    margin-top: 0.6rem;
 }
 
 .mini-badge {
@@ -989,7 +995,7 @@ textarea.form-control {
     }
 
     .staff-card {
-        grid-template-columns: 3.25rem minmax(0, 1fr);
+        grid-template-columns: 4rem minmax(0, 1fr);
     }
 
     .staff-info {

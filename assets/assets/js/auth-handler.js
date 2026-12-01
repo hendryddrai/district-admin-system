@@ -1,5 +1,6 @@
 // assets/js/auth-handler.js
-import { auth, db, storage } from '../../firebase-config.js';
+import { auth, db } from '../../firebase-config.js';
+import { deleteProfilePhoto, uploadProfilePhoto } from '../../supabase-storage.js';
 import {
     createUserWithEmailAndPassword,
     deleteUser,
@@ -7,12 +8,6 @@ import {
     signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import {
-    deleteObject,
-    getDownloadURL,
-    ref,
-    uploadBytesResumable
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const loginForm = document.getElementById('login-form');
 const registrationForm = document.getElementById('registration-form');
@@ -40,12 +35,6 @@ function showMessage(element, message, type) {
 
 function getRegistrationErrorMessage(error) {
     const messages = {
-        'storage/unauthorized': 'Firebase Storage denied the photo upload. Publish storage.rules and confirm profile-photos uploads are allowed.',
-        'storage/bucket-not-found': 'Firebase Storage could not find the configured bucket. Enable Storage and verify the bucket name in Firebase Console.',
-        'storage/project-not-found': 'Firebase Storage could not find the project. Verify the Firebase configuration.',
-        'storage/unauthenticated': 'The Firebase sign-in expired during the photo upload. Sign in again and retry.',
-        'storage/retry-limit-exceeded': 'The photo upload stopped after repeated network retries. Check the connection and try again.',
-        'storage/canceled': 'The photo upload timed out after 20 seconds. Check Firebase Storage setup and your connection, then retry.',
         'permission-denied': 'Firestore denied the profile save. Publish the updated firestore.rules and try again.'
     };
     return messages[error.code]
@@ -119,26 +108,6 @@ async function prepareProfilePhoto(file) {
     } finally {
         bitmap.close();
     }
-}
-
-function uploadProfilePhoto(photoRef, photo, onProgress) {
-    return new Promise((resolve, reject) => {
-        const uploadTask = uploadBytesResumable(photoRef, photo, { contentType: photo.type });
-        const timeoutId = window.setTimeout(() => uploadTask.cancel(), 20000);
-
-        uploadTask.on('state_changed', (snapshot) => {
-            const progress = snapshot.totalBytes === 0
-                ? 0
-                : Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-            onProgress(progress);
-        }, (error) => {
-            window.clearTimeout(timeoutId);
-            reject(error);
-        }, () => {
-            window.clearTimeout(timeoutId);
-            resolve(uploadTask.snapshot);
-        });
-    });
 }
 
 profilePhotoInput.addEventListener('change', async () => {
@@ -304,19 +273,18 @@ registrationForm.addEventListener('submit', async (event) => {
     registerSubmit.textContent = 'Creating account...';
     profilePhotoInput.disabled = true;
     let createdUser = null;
-    let uploadedPhotoRef = null;
     let photoUploaded = false;
     let photoUploadFailed = false;
     let profileSaved = false;
-    let photoUploadProgress = 0;
+    let uploadedPhotoPath = '';
     let registrationStep = 'create your account';
     const pendingTimer = window.setTimeout(() => {
         if (!registerSubmit.disabled) return;
         const message = registrationStep === 'upload your profile photo'
-            ? `Optional photo upload is still in progress (${photoUploadProgress}%). If it remains at 0%, verify Firebase Storage is enabled and storage.rules is published. The upload will stop after 20 seconds.`
+            ? 'The optional photo upload is taking longer than expected. Check Supabase Storage configuration and your connection; registration will continue without the photo if the upload fails.'
             : registrationStep === 'save your profile'
                 ? 'Account created, but Firestore has not acknowledged the profile save. Check your connection, confirm a Firestore database exists, and verify its security rules. Do not retry yet; this account may already exist.'
-                : `Still waiting for Firebase to ${registrationStep}. Check your connection and Firebase configuration.`;
+                : `Still waiting for Firebase Authentication to ${registrationStep}. Check your connection and Firebase configuration.`;
         showMessage(registrationMessage, message, 'info');
     }, 15000);
 
@@ -333,30 +301,15 @@ registrationForm.addEventListener('submit', async (event) => {
                 `Account created. Uploading optional photo (${Math.max(1, Math.round(profilePhoto.size / 1024))} KB)...`,
                 'info'
             );
-            uploadedPhotoRef = ref(storage, `profile-photos/${createdUser.uid}`);
             try {
-                await uploadProfilePhoto(uploadedPhotoRef, profilePhoto, (progress) => {
-                    photoUploadProgress = progress;
-                    showMessage(
-                        registrationMessage,
-                        `Uploading optional photo (${Math.max(1, Math.round(profilePhoto.size / 1024))} KB): ${progress}%`,
-                        'info'
-                    );
-                });
+                uploadedPhotoPath = await uploadProfilePhoto(createdUser.uid, profilePhoto);
                 photoUploaded = true;
-                profilePhotoUrl = await getDownloadURL(uploadedPhotoRef);
+                profilePhotoUrl = uploadedPhotoPath;
             } catch (photoError) {
-                console.error('Unable to upload optional profile photo:', photoError.code || photoError);
+                console.error('Unable to upload optional profile photo:', photoError);
                 photoUploadFailed = true;
-                if (photoUploaded) {
-                    try {
-                        await deleteObject(uploadedPhotoRef);
-                        photoUploaded = false;
-                    } catch (cleanupError) {
-                        console.error('Unable to remove the incomplete profile photo upload:', cleanupError);
-                    }
-                }
-                showMessage(registrationMessage, 'Photo upload did not complete. Continuing registration without a photo.', 'info');
+                const reason = photoError.message || 'Check the Supabase Storage configuration and access policies.';
+                showMessage(registrationMessage, `Photo upload failed: ${reason}. Registration will continue without a photo.`, 'info');
             }
         }
 
@@ -396,9 +349,9 @@ registrationForm.addEventListener('submit', async (event) => {
         console.error('Registration Error:', error.code || error);
         let accountRemoved = false;
         if (createdUser && !profileSaved) {
-            if (photoUploaded && uploadedPhotoRef) {
+            if (photoUploaded && uploadedPhotoPath) {
                 try {
-                    await deleteObject(uploadedPhotoRef);
+                    await deleteProfilePhoto(uploadedPhotoPath);
                 } catch (cleanupError) {
                     console.error('Unable to remove the incomplete profile photo upload:', cleanupError);
                 }

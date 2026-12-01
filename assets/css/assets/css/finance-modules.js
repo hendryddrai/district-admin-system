@@ -1,6 +1,7 @@
 import { auth, db } from '../../../firebase-config.js';
 import './branding.js';
 import './navigation.js';
+import { createStaffProfileEditor } from './staff-profile.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
     collection,
@@ -222,6 +223,9 @@ onAuthStateChanged(auth, async (user) => {
             return;
         }
         activeUser = user;
+        if (profile.role === 'staff') {
+            createStaffProfileEditor(user, profile, document.querySelector('.topbar .user-badge'));
+        }
         setStatus('Loading district Finance records...');
         onSnapshot(
             query(collection(db, 'finance_records'), where('module', '==', definition.key)),

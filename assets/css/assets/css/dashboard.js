@@ -146,8 +146,9 @@ function loadLiveStaff() {
             const statusDot = document.createElement('span');
             statusDot.className = 'status-dot';
             status.append(statusDot, document.createTextNode('Registered'));
+            info.append(status);
 
-            card.append(avatar, info, status);
+            card.append(avatar, info);
             staffGrid.append(card);
         });
 

@@ -1,6 +1,54 @@
 # district-admin-system
 A web-based District Administration Management System (DAMS) for managing staff records, departments, and administrative workflows.
 
+## Profile photo storage (Supabase)
+
+Firebase Authentication and Firestore remain in use. New registration profile photos are stored in a private Supabase Storage bucket named `profile-photos`; existing Firebase photo URLs continue to be displayed.
+
+Before enabling profile photo uploads:
+
+1. Configure Firebase as a third-party authentication provider in the Supabase project, following Supabase's Firebase integration instructions. The browser uses the signed-in Firebase user's ID token for Storage access.
+2. Create a **private** Storage bucket named `profile-photos`, with a 5 MB file-size limit and `image/jpeg`, `image/png`, and `image/webp` allowed MIME types.
+3. Add the Supabase project URL and publishable key to `assets/supabase-storage.js`.
+4. Run these policies in the Supabase SQL editor. They let signed-in app users read profile photos, while each user can only create, replace, or delete their own photo:
+
+```sql
+create policy "Authenticated users can read profile photos"
+on storage.objects for select to authenticated
+using (bucket_id = 'profile-photos');
+
+create policy "Users can upload their own profile photo"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'profile-photos'
+  and (storage.foldername(name))[1] = (auth.jwt() ->> 'sub')
+);
+
+create policy "Users can replace their own profile photo"
+on storage.objects for update to authenticated
+using (
+  bucket_id = 'profile-photos'
+  and (storage.foldername(name))[1] = (auth.jwt() ->> 'sub')
+)
+with check (
+  bucket_id = 'profile-photos'
+  and (storage.foldername(name))[1] = (auth.jwt() ->> 'sub')
+);
+
+create policy "Users can delete their own profile photo"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'profile-photos'
+  and (storage.foldername(name))[1] = (auth.jwt() ->> 'sub')
+);
+```
+
+Photo objects use the Firebase UID as their folder name. Supabase photo URLs are short-lived signed URLs generated when staff directories render. Existing Firebase Storage objects are not copied or deleted by this change.
+
+## Staff profile updates
+
+Staff can use the highlighted **Edit my profile** button in the left navigation or the top bar to update their own full name, job title, and profile photo from any department workspace. Email, department assignment, role, account status, and approval remain administrator-controlled. Publish the updated `firestore.rules` before enabling profile updates; self-service writes are limited to those profile fields.
+
 ## Department-scoped staff access
 
 Administrators can view all departments. Staff accounts must be activated and have department access approved in the administrator's Staff Management page; new self-registrations are pending and cannot access department data. Existing staff profiles must also be reviewed and approved by an administrator because older profiles have no verified department-approval flag. Approved staff are routed to their assigned department, and Firestore rules restrict staff, user-profile directory, service-request, and department-record reads to that department. Assignments changed by an administrator take effect on subsequent Firestore requests and sign-ins. Deploy the updated `firestore.rules` together with the client changes (the new registration flow requires the new pending-account rule); UI filtering alone is not an access control.
