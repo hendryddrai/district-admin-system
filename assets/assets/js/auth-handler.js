@@ -7,7 +7,12 @@ import {
     signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { deleteObject, getDownloadURL, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+import {
+    deleteObject,
+    getDownloadURL,
+    ref,
+    uploadBytesResumable
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const loginForm = document.getElementById('login-form');
 const registrationForm = document.getElementById('registration-form');
@@ -31,6 +36,20 @@ let preparedProfilePhoto = null;
 function showMessage(element, message, type) {
     element.textContent = message;
     element.className = `auth-message ${type}`;
+}
+
+function getRegistrationErrorMessage(error) {
+    const messages = {
+        'storage/unauthorized': 'Firebase Storage denied the photo upload. Publish storage.rules and confirm profile-photos uploads are allowed.',
+        'storage/bucket-not-found': 'Firebase Storage could not find the configured bucket. Enable Storage and verify the bucket name in Firebase Console.',
+        'storage/project-not-found': 'Firebase Storage could not find the project. Verify the Firebase configuration.',
+        'storage/unauthenticated': 'The Firebase sign-in expired during the photo upload. Sign in again and retry.',
+        'storage/retry-limit-exceeded': 'The photo upload stopped after repeated network retries. Check the connection and try again.',
+        'storage/canceled': 'The photo upload timed out after 60 seconds. Check Firebase Storage setup and your connection, then retry.',
+        'permission-denied': 'Firestore denied the profile save. Publish the updated firestore.rules and try again.'
+    };
+    return messages[error.code]
+        || `Registration failed (${error.code || 'unknown error'}). ${error.message || 'Please try again or contact the administrator.'}`;
 }
 
 function setRegistrationMode(enabled) {
@@ -100,6 +119,26 @@ async function prepareProfilePhoto(file) {
     } finally {
         bitmap.close();
     }
+}
+
+function uploadProfilePhoto(photoRef, photo, onProgress) {
+    return new Promise((resolve, reject) => {
+        const uploadTask = uploadBytesResumable(photoRef, photo, { contentType: photo.type });
+        const timeoutId = window.setTimeout(() => uploadTask.cancel(), 60000);
+
+        uploadTask.on('state_changed', (snapshot) => {
+            const progress = snapshot.totalBytes === 0
+                ? 0
+                : Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+            onProgress(progress);
+        }, (error) => {
+            window.clearTimeout(timeoutId);
+            reject(error);
+        }, () => {
+            window.clearTimeout(timeoutId);
+            resolve(uploadTask.snapshot);
+        });
+    });
 }
 
 profilePhotoInput.addEventListener('change', async () => {
@@ -268,12 +307,15 @@ registrationForm.addEventListener('submit', async (event) => {
     let uploadedPhotoRef = null;
     let photoUploaded = false;
     let profileSaved = false;
+    let photoUploadProgress = 0;
     let registrationStep = 'create your account';
     const pendingTimer = window.setTimeout(() => {
         if (!registerSubmit.disabled) return;
-        const message = registrationStep === 'save your profile'
-            ? 'Account created, but Firestore has not acknowledged the profile save. Check your connection, confirm a Firestore database exists, and verify its security rules. Do not retry yet; this account may already exist.'
-            : `Still waiting for Firebase to ${registrationStep}. Check your connection and Firebase configuration.`;
+        const message = registrationStep === 'upload your profile photo'
+            ? `Photo upload is still in progress (${photoUploadProgress}%). If it remains at 0%, verify Firebase Storage is enabled and storage.rules is published. The upload will stop after 60 seconds.`
+            : registrationStep === 'save your profile'
+                ? 'Account created, but Firestore has not acknowledged the profile save. Check your connection, confirm a Firestore database exists, and verify its security rules. Do not retry yet; this account may already exist.'
+                : `Still waiting for Firebase to ${registrationStep}. Check your connection and Firebase configuration.`;
         showMessage(registrationMessage, message, 'info');
     }, 15000);
 
@@ -289,7 +331,14 @@ registrationForm.addEventListener('submit', async (event) => {
             'info'
         );
         uploadedPhotoRef = ref(storage, `profile-photos/${createdUser.uid}`);
-        await uploadBytes(uploadedPhotoRef, profilePhoto, { contentType: profilePhoto.type });
+        await uploadProfilePhoto(uploadedPhotoRef, profilePhoto, (progress) => {
+            photoUploadProgress = progress;
+            showMessage(
+                registrationMessage,
+                `Uploading optimized photo (${Math.max(1, Math.round(profilePhoto.size / 1024))} KB): ${progress}%`,
+                'info'
+            );
+        });
         photoUploaded = true;
         const profilePhotoUrl = await getDownloadURL(uploadedPhotoRef);
 
@@ -357,14 +406,14 @@ registrationForm.addEventListener('submit', async (event) => {
             } else {
                 showMessage(
                     registrationMessage,
-                    'Your login was created, but the profile could not be saved. Check Firestore rules or contact the administrator.',
+                    `Your login was created, but registration did not finish. ${getRegistrationErrorMessage(error)} Contact the administrator before retrying.`,
                     'error'
                 );
             }
         } else if (accountRemoved) {
             showMessage(
                 registrationMessage,
-                'Registration could not be completed, so the incomplete account was removed. Please try again.',
+                `${getRegistrationErrorMessage(error)} The incomplete account was removed; you can safely retry after correcting the issue.`,
                 'error'
             );
         } else if (error.code === 'auth/email-already-in-use') {
@@ -386,11 +435,7 @@ registrationForm.addEventListener('submit', async (event) => {
         } else if (error.code === 'auth/invalid-email') {
             showMessage(registrationMessage, 'Enter a valid email address.', 'error');
         } else {
-            showMessage(
-                registrationMessage,
-                `Registration failed (${error.code || 'unknown error'}). Please try again or contact the administrator.`,
-                'error'
-            );
+            showMessage(registrationMessage, getRegistrationErrorMessage(error), 'error');
         }
     } finally {
         window.clearTimeout(pendingTimer);
