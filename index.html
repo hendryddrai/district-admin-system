@@ -2,215 +2,199 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>District Administration Login</title>
-    <link rel="stylesheet" href="assets/global.css">
-    <style>
-        .auth-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 1rem;
-        }
-        .auth-card {
-            background: var(--surface);
-            padding: 2.5rem;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            width: 100%;
-            max-width: 420px;
-            border: 1px solid var(--border);
-        }
-        .auth-form[hidden] {
-            display: none;
-        }
-        #register-photo-preview[hidden] {
-            display: none;
-        }
-        .photo-upload-help {
-            margin-top: 0.4rem;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-        }
-        .register-photo-preview {
-            display: block;
-            width: 5rem;
-            height: 5rem;
-            margin-top: 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: 50%;
-            object-fit: cover;
-        }
-        .auth-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-        .auth-header h1 {
-            font-size: 1.5rem;
-            color: var(--primary);
-            margin-bottom: 0.5rem;
-        }
-        .auth-header p {
-            color: var(--text-muted);
-            font-size: 0.875rem;
-        }
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-        .form-group label {
-            display: block;
-            font-size: 0.875rem;
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-        }
-        .form-control {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .form-control:focus {
-            border-color: var(--accent);
-        }
-        .btn-primary {
-            width: 100%;
-            padding: 0.75rem;
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: var(--radius);
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .btn-primary:hover {
-            background: var(--accent-hover);
-        }
-        .auth-message {
-            font-size: 0.875rem;
-            text-align: center;
-            margin-top: 1rem;
-        }
-        .auth-message.error {
-            color: var(--danger);
-        }
-        .auth-message.success {
-            color: var(--success);
-        }
-        .auth-message.info {
-            color: var(--accent);
-        }
-        .auth-switch {
-            display: flex;
-            gap: 0.375rem;
-            margin-top: 1.25rem;
-        }
-        .auth-switch button {
-            flex: 1;
-            padding: 0.625rem;
-            border: 1px solid #bfdbfe;
-            border-radius: var(--radius);
-            background: #eff6ff;
-            color: #1d4ed8;
-            font: inherit;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-        }
-        .auth-switch button[aria-pressed="true"] {
-            border-color: var(--accent);
-            background: var(--accent);
-            color: white;
-        }
-        .auth-switch button:hover {
-            border-color: #93c5fd;
-            background: #dbeafe;
-        }
-        .auth-switch button[aria-pressed="true"]:hover {
-            border-color: var(--accent-hover);
-            background: var(--accent-hover);
-        }
-        .auth-switch button:focus-visible {
-            outline: 3px solid #93c5fd;
-            outline-offset: 2px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A connected portal for district administration teams to coordinate department work and manage essential workflows.">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>District Administration Portal | District Administration</title>
+    <link rel="stylesheet" href="assets/landing.css">
 </head>
 <body>
-
-    <div class="auth-container">
-        <div class="auth-card">
-            <div class="auth-header">
-                <h1>District Portal</h1>
-                <p id="auth-description">Sign in to your official administrative account</p>
-            </div>
-            
-            <form id="login-form">
-                <div class="form-group">
-                    <label for="email">Official Email</label>
-                    <input type="email" id="email" class="form-control" placeholder="name@district.gov" autocomplete="username" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
-                </div>
-
-                <button type="submit" class="btn-primary">Sign In</button>
-                <div id="login-message" class="auth-message" role="status" aria-live="polite"></div>
-            </form>
-
-            <form id="registration-form" class="auth-form" hidden>
-                <div class="form-group">
-                    <label for="register-name">Full name</label>
-                    <input type="text" id="register-name" class="form-control" autocomplete="name" required>
-                </div>
-                <div class="form-group">
-                    <label for="register-email">Official Email</label>
-                    <input type="email" id="register-email" class="form-control" placeholder="name@district.gov" autocomplete="email" required>
-                </div>
-                <div class="form-group">
-                    <label for="register-role">Requested role / department (administrator approval required)</label>
-                    <select id="register-role" class="form-control" required>
-                        <option value="" disabled selected>Select your role</option>
-                        <option value="District Officer">District Officer</option>
-                        <option value="Department Staff">Department Staff</option>
-                        <option value="Health Officer">Health Officer</option>
-                        <option value="Education Officer">Education Officer</option>
-                        <option value="Works & Infrastructure Officer">Works &amp; Infrastructure Officer</option>
-                        <option value="Finance Officer">Finance Officer</option>
-                        <option value="Other / Not Listed">Other / Not Listed</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="register-photo">Profile photo</label>
-                    <input id="register-photo" class="form-control" type="file" accept="image/png,image/jpeg,image/webp">
-                    <p class="photo-upload-help">Optional. PNG, JPEG, or WebP up to 5 MB. Photos are resized and compressed before upload.</p>
-                    <img id="register-photo-preview" class="register-photo-preview" alt="Profile photo preview" hidden>
-                </div>
-                <div class="form-group">
-                    <label for="register-password">Password</label>
-                    <input type="password" id="register-password" class="form-control" autocomplete="new-password" minlength="6" required>
-                </div>
-                <div class="form-group">
-                    <label for="confirm-password">Confirm password</label>
-                    <input type="password" id="confirm-password" class="form-control" autocomplete="new-password" minlength="6" required>
-                </div>
-                <button id="register-submit" type="submit" class="btn-primary">Request an Account</button>
-                <div id="registration-message" class="auth-message" role="status" aria-live="polite"></div>
-            </form>
-
-            <div class="auth-switch" role="group" aria-label="Choose login or registration">
-                <button id="show-login-button" type="button" aria-pressed="true">Login</button>
-                <button id="show-registration-button" type="button" aria-pressed="false">Register</button>
-            </div>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="page-width header-inner">
+            <a class="brand" href="index.html" aria-label="District Administration portal home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M5 26V13.5L16 6l11 7.5V26H5Z" stroke="currentColor" stroke-width="2"/>
+                        <path d="M12 26v-8h8v8M10 13h.01M16 13h.01M22 13h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="brand-copy">
+                    <strong>District Administration</strong>
+                    <span>Management Portal</span>
+                </span>
+            </a>
+            <nav class="primary-nav" aria-label="Main navigation">
+                <a href="#departments">Departments</a>
+                <a href="#how-it-works">How it works</a>
+                <a class="nav-sign-in" href="login.html">Staff sign in <span aria-hidden="true">&rarr;</span></a>
+            </nav>
         </div>
-    </div>
+    </header>
 
-    <!-- Firebase SDK & Custom Auth Script -->
-    <script type="module" src="assets/assets/js/auth-handler.js"></script>
+    <main id="main-content">
+        <section class="hero page-width" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> One connected district</p>
+                <h1 id="hero-title">Better coordination.<br><span>Stronger communities.</span></h1>
+                <p class="hero-description">A shared digital workspace helps district teams coordinate their work across departments, keep essential workflows organized, and focus on serving their communities.</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="login.html">
+                        Enter the staff portal
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <a class="text-link" href="#departments">Explore the portal <span aria-hidden="true">&darr;</span></a>
+                </div>
+                <p class="access-note">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <rect x="4" y="8.5" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M7 8.5V6a3 3 0 0 1 6 0v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    For authorized district administrators and approved staff
+                </p>
+            </div>
+
+            <div class="portal-visual" role="img" aria-label="Illustration of connected district department workspaces">
+                <div class="visual-orbit orbit-one"></div>
+                <div class="visual-orbit orbit-two"></div>
+                <div class="portal-card">
+                    <div class="portal-card-top">
+                        <span class="portal-card-brand"><span class="mini-mark" aria-hidden="true">D</span> District workspace</span>
+                        <span class="live-label"><span aria-hidden="true"></span> Connected</span>
+                    </div>
+                    <div class="portal-card-content">
+                        <p class="portal-kicker">A clearer view of district work</p>
+                        <h2>One portal.<br>Many teams.</h2>
+                        <p class="portal-caption">Department workspaces come together in one place.</p>
+                        <div class="workspace-list" aria-hidden="true">
+                            <div class="workspace-row">
+                                <span class="workspace-icon health-icon">H</span>
+                                <span>Health</span>
+                                <span class="workspace-arrow">&rarr;</span>
+                            </div>
+                            <div class="workspace-row">
+                                <span class="workspace-icon education-icon">E</span>
+                                <span>Education</span>
+                                <span class="workspace-arrow">&rarr;</span>
+                            </div>
+                            <div class="workspace-row">
+                                <span class="workspace-icon works-icon">W</span>
+                                <span>Works &amp; Infrastructure</span>
+                                <span class="workspace-arrow">&rarr;</span>
+                            </div>
+                            <div class="workspace-row">
+                                <span class="workspace-icon finance-icon">F</span>
+                                <span>Finance &amp; Planning</span>
+                                <span class="workspace-arrow">&rarr;</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="portal-card-footer">
+                        <span class="footer-shield" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none">
+                                <path d="M10 2.5 16 5v4.3c0 3.8-2.5 6.5-6 8.2-3.5-1.7-6-4.4-6-8.2V5l6-2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="m7.5 9.8 1.7 1.7 3.5-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span><strong>Thoughtful coordination</strong><small>Workspaces for approved teams</small></span>
+                    </div>
+                </div>
+                <div class="visual-decoration decoration-top" aria-hidden="true"></div>
+                <div class="visual-decoration decoration-bottom" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <section class="departments-section" id="departments" aria-labelledby="departments-title">
+            <div class="page-width">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow section-eyebrow">Built around district work</p>
+                        <h2 id="departments-title">Teams moving forward, together.</h2>
+                    </div>
+                    <p class="section-intro">Purposeful workspaces help administrative teams organize information and coordinate their day-to-day responsibilities.</p>
+                </div>
+                <div class="department-grid">
+                    <article class="department-card">
+                        <span class="department-symbol health-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 12h2l1.2-2.3 1.5 4.6 1.1-2.3h1.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <h3>Health</h3>
+                        <p>Support district health operations, service planning, and related department workflows.</p>
+                        <span class="card-index">01</span>
+                    </article>
+                    <article class="department-card">
+                        <span class="department-symbol education-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="m3 9 9-5 9 5-9 5-9-5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 11.2v5.1c2.8 2.3 7.2 2.3 10 0v-5.1M21 9v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <h3>Education</h3>
+                        <p>Coordinate school, staffing, inspection, and education planning activities.</p>
+                        <span class="card-index">02</span>
+                    </article>
+                    <article class="department-card">
+                        <span class="department-symbol works-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M3 19h18M5 19l2-9h10l2 9M9 10V6h6v4M4 14h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 6V4h4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <h3>Works &amp; Infrastructure</h3>
+                        <p>Organize infrastructure, asset, maintenance, and local project workflows.</p>
+                        <span class="card-index">03</span>
+                    </article>
+                    <article class="department-card">
+                        <span class="department-symbol finance-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V9m5 11V4m6 16v-7m5 7V7M2.5 20.5h19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m3.5 6 5-3 6 5 6-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <h3>Finance &amp; Planning</h3>
+                        <p>Bring budgeting, revenue, and financial oversight workflows together.</p>
+                        <span class="card-index">04</span>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="process-section page-width" id="how-it-works" aria-labelledby="process-title">
+            <div class="process-copy">
+                <p class="eyebrow section-eyebrow">Clear access. Focused work.</p>
+                <h2 id="process-title">The right workspace for every team.</h2>
+                <p>Access is designed around the responsibilities of each district team, helping keep administrative work organized and appropriately managed.</p>
+                <a class="text-link process-link" href="login.html">Continue to staff sign in <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <div class="process-steps">
+                <article class="process-step">
+                    <span class="step-number">01</span>
+                    <div><h3>Request an account</h3><p>Staff can register with their official details to request portal access.</p></div>
+                </article>
+                <article class="process-step">
+                    <span class="step-number">02</span>
+                    <div><h3>Access is reviewed</h3><p>New accounts remain pending until an administrator reviews and approves access.</p></div>
+                </article>
+                <article class="process-step">
+                    <span class="step-number">03</span>
+                    <div><h3>Work in your workspace</h3><p>Approved team members sign in to access the workspace for their role.</p></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="access-banner" aria-labelledby="access-title">
+            <div class="page-width access-banner-inner">
+                <div>
+                    <p class="eyebrow banner-eyebrow">For district teams</p>
+                    <h2 id="access-title">Your work, connected.</h2>
+                    <p>Sign in to continue, or request an account if you are a district team member.</p>
+                </div>
+                <a class="button button-light" href="login.html">Go to the portal <span aria-hidden="true">&rarr;</span></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="page-width footer-inner">
+            <a class="brand footer-brand" href="index.html" aria-label="District Administration portal home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none"><path d="M5 26V13.5L16 6l11 7.5V26H5Z" stroke="currentColor" stroke-width="2"/><path d="M12 26v-8h8v8M10 13h.01M16 13h.01M22 13h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </span>
+                <span class="brand-copy"><strong>District Administration</strong><span>Management Portal</span></span>
+            </a>
+            <p>Tools for coordinated district administration.</p>
+        </div>
+    </footer>
 </body>
 </html>

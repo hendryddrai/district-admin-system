@@ -1,6 +1,10 @@
 # district-admin-system
 A web-based District Administration Management System (DAMS) for managing staff records, departments, and administrative workflows.
 
+## Public portal entry
+
+The root `index.html` is the public landing page. Staff can sign in or request an account through `login.html`; new account requests remain pending until an administrator reviews them. Department workspaces continue to require an approved account.
+
 ## Profile photo storage (Supabase)
 
 Firebase Authentication and Firestore remain in use. New registration profile photos are stored in a private Supabase Storage bucket named `profile-photos`; existing Firebase photo URLs continue to be displayed.
