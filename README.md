@@ -5,6 +5,10 @@ A web-based District Administration Management System (DAMS) for managing staff 
 
 The root `index.html` is the public landing page. Staff can sign in or request an account through `login.html`; new account requests remain pending until an administrator reviews them. Department workspaces continue to require an approved account.
 
+## Public landing page slideshow
+
+Administrators can add and remove captioned district photos in the **Public landing page slideshow** panel on the Admin Dashboard. New photos appear first on the public landing page and the carousel updates live for visitors. Photo files are stored in Firebase Storage under `landing-slides/`; slide captions and paths are stored in the publicly readable `landing_slides` collection. Only administrator profiles can add or remove photos. Publish both `firestore.rules` and `storage.rules` before using the gallery. Uploads accept JPEG, PNG, and WebP files up to 5 MB; only publish photos approved for public sharing.
+
 ## Profile photo storage (Supabase)
 
 Firebase Authentication and Firestore remain in use. New registration profile photos are stored in a private Supabase Storage bucket named `profile-photos`; existing Firebase photo URLs continue to be displayed.

@@ -1023,3 +1023,250 @@ a:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.district-gallery[hidden] {
+    display: none;
+}
+
+.district-gallery {
+    padding-block: 78px 84px;
+    border-block: 1px solid rgb(29 49 45 / 7%);
+    background: #edf2eb;
+}
+
+.gallery-heading {
+    display: grid;
+    justify-items: center;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.gallery-heading .eyebrow {
+    margin-bottom: 11px;
+}
+
+.gallery-heading h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2.15rem, 3.5vw, 2.9rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.gallery-heading > p:last-child {
+    max-width: 550px;
+    margin: 11px 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.gallery-showcase {
+    display: grid;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    border: 1px solid rgb(36 65 51 / 10%);
+    border-radius: 12px;
+    background: var(--white);
+    box-shadow: 0 18px 48px rgb(34 62 47 / 9%);
+}
+
+.gallery-photo-wrap {
+    position: relative;
+    min-height: 410px;
+    overflow: hidden;
+    background: #dce5dc;
+}
+
+.gallery-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: gallery-image-enter 500ms ease both;
+}
+
+.gallery-counter {
+    position: absolute;
+    right: 17px;
+    bottom: 17px;
+    padding: 7px 11px;
+    border: 1px solid rgb(255 255 255 / 28%);
+    border-radius: 5px;
+    background: rgb(21 39 31 / 74%);
+    color: #fff;
+    font-size: 0.73rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.1em;
+}
+
+.gallery-copy {
+    display: flex;
+    min-height: 410px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(26px, 4vw, 48px);
+}
+
+.gallery-eyebrow {
+    margin-bottom: 13px;
+}
+
+.gallery-copy h3 {
+    max-width: 350px;
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 2.7vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.18;
+}
+
+.gallery-caption {
+    min-height: 3.4em;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.75;
+}
+
+.gallery-controls {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 9px;
+    margin-top: 30px;
+}
+
+.gallery-control {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid #d6e0d7;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--green-dark);
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.gallery-control:hover {
+    border-color: #9ebaa6;
+    background: var(--green-pale);
+}
+
+.gallery-control svg {
+    width: 19px;
+    height: 19px;
+}
+
+.gallery-dots {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 5px;
+}
+
+.gallery-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: #cbd6cc;
+    cursor: pointer;
+    transition: width 180ms ease, background-color 180ms ease;
+}
+
+.gallery-dot[aria-current="true"] {
+    width: 21px;
+    background: var(--green);
+}
+
+.gallery-pause {
+    padding: 6px 0 6px 5px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 650;
+}
+
+.gallery-pause:hover {
+    color: var(--green);
+}
+
+.gallery-control:focus-visible,
+.gallery-dot:focus-visible,
+.gallery-pause:focus-visible {
+    outline: 3px solid #d5a74e;
+    outline-offset: 3px;
+}
+
+@keyframes gallery-image-enter {
+    from {
+        opacity: 0.65;
+        transform: scale(1.015);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 760px) {
+    .district-gallery {
+        padding-block: 61px;
+    }
+
+    .gallery-showcase {
+        grid-template-columns: 1fr;
+    }
+
+    .gallery-photo-wrap {
+        min-height: 0;
+        aspect-ratio: 1.5;
+    }
+
+    .gallery-copy {
+        min-height: 0;
+        padding: 25px 24px 27px;
+    }
+
+    .gallery-copy h3 {
+        max-width: 450px;
+        font-size: 1.9rem;
+    }
+
+    .gallery-caption {
+        min-height: 0;
+    }
+
+    .gallery-controls {
+        margin-top: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-image {
+        animation: none;
+    }
+}

@@ -45,6 +45,37 @@
                 </form>
             </section>
 
+            <section id="admin-gallery-panel" class="panel" aria-labelledby="admin-gallery-heading" hidden>
+                <div class="staff-heading">
+                    <div>
+                        <h3 id="admin-gallery-heading">Public landing page slideshow</h3>
+                        <p>Add district photos and captions. New photos appear first and are shown publicly on the home page.</p>
+                    </div>
+                    <span id="admin-gallery-count" class="section-chip">Loading photos...</span>
+                </div>
+                <form id="admin-gallery-form" class="landing-gallery-form">
+                    <div class="landing-gallery-fields">
+                        <div class="form-group">
+                            <label for="admin-gallery-file">Photo</label>
+                            <input id="admin-gallery-file" class="form-control" type="file" accept="image/jpeg,image/png,image/webp" required>
+                            <p class="branding-help">JPEG, PNG, or WebP up to 5 MB. Only publish photos you have permission to share publicly.</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-gallery-caption">Caption and image description</label>
+                            <input id="admin-gallery-caption" class="form-control" type="text" maxlength="160" placeholder="Describe this district photo" required>
+                            <p class="branding-help">This caption appears with the photo and is used by screen readers.</p>
+                        </div>
+                    </div>
+                    <div class="branding-actions">
+                        <button id="admin-gallery-submit" class="btn-primary" type="submit">Add photo to slideshow</button>
+                    </div>
+                    <p id="admin-gallery-message" class="branding-message" role="status" aria-live="polite" hidden></p>
+                </form>
+                <div id="admin-gallery-list" class="landing-gallery-list">
+                    <p class="staff-loading">Loading landing page photos...</p>
+                </div>
+            </section>
+
             <section class="panel staff-panel" aria-labelledby="access-requests-heading">
                 <div class="staff-heading">
                     <div>

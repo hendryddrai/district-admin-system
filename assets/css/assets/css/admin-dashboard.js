@@ -16,6 +16,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 import { isValidLogo } from './branding.js';
+import { deleteLandingSlide, subscribeToLandingSlides, uploadLandingSlide } from '../../../landing-gallery.js';
 import './navigation.js';
 import { createStaffAvatar } from './staff-avatar.js';
 
@@ -49,10 +50,19 @@ const logoPreview = document.getElementById('admin-logo-preview');
 const brandingMessage = document.getElementById('admin-branding-message');
 const saveLogoButton = document.getElementById('admin-save-logo');
 const removeLogoButton = document.getElementById('admin-remove-logo');
+const galleryPanel = document.getElementById('admin-gallery-panel');
+const galleryForm = document.getElementById('admin-gallery-form');
+const galleryFileInput = document.getElementById('admin-gallery-file');
+const galleryCaptionInput = document.getElementById('admin-gallery-caption');
+const gallerySubmitButton = document.getElementById('admin-gallery-submit');
+const galleryMessage = document.getElementById('admin-gallery-message');
+const galleryCount = document.getElementById('admin-gallery-count');
+const galleryList = document.getElementById('admin-gallery-list');
 let editingRecord = null;
 let staffRecords = [];
 let currentLogo = '';
 let selectedLogo = '';
+let stopWatchingGallery = null;
 
 const logoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const maxLogoBytes = 512 * 1024;
@@ -81,7 +91,9 @@ onAuthStateChanged(auth, async (user) => {
         adminUserDisplay.textContent = `${profile.data().fullname || user.email} (ADMIN)`;
         addStaffButton.hidden = false;
         brandingPanel.hidden = false;
+        galleryPanel.hidden = false;
         loadBrandingSettings();
+        loadLandingGallery();
         loadStaffDirectory();
     } catch (error) {
         console.error('Unable to verify administrator access:', error);
@@ -116,6 +128,99 @@ async function loadBrandingSettings() {
         console.error('Unable to load district logo settings:', error);
         showBrandingMessage('Unable to load logo settings. Check your connection and Firestore rules.', true);
     }
+}
+
+function showGalleryMessage(message, isError = false) {
+    galleryMessage.textContent = message;
+    galleryMessage.classList.toggle('is-error', isError);
+    galleryMessage.hidden = false;
+}
+
+function renderLandingGallery(slides) {
+    galleryList.replaceChildren();
+    galleryCount.textContent = `${slides.length} photo${slides.length === 1 ? '' : 's'}`;
+    if (slides.some((slide) => !slide.imageUrl)) {
+        showGalleryMessage('One or more saved photos could not be loaded. Remove the unavailable photo and upload it again.', true);
+    }
+
+    if (slides.length === 0) {
+        const emptyState = document.createElement('p');
+        emptyState.className = 'staff-empty-state';
+        emptyState.textContent = 'No landing page photos yet. Add a photo above to start the slideshow.';
+        galleryList.append(emptyState);
+        return;
+    }
+
+    slides.forEach((slide) => {
+        const card = document.createElement('article');
+        card.className = 'landing-gallery-card';
+
+        if (slide.imageUrl) {
+            const image = document.createElement('img');
+            image.className = 'landing-gallery-thumb';
+            image.src = slide.imageUrl;
+            image.alt = '';
+            card.append(image);
+        } else {
+            const unavailable = document.createElement('div');
+            unavailable.className = 'landing-gallery-thumb landing-gallery-unavailable';
+            unavailable.textContent = 'Photo unavailable';
+            card.append(unavailable);
+        }
+
+        const caption = document.createElement('p');
+        caption.className = 'landing-gallery-card-caption';
+        caption.textContent = slide.caption;
+
+        const removeButton = document.createElement('button');
+        removeButton.className = 'btn-secondary landing-gallery-remove';
+        removeButton.type = 'button';
+        removeButton.textContent = 'Remove';
+        removeButton.setAttribute('aria-label', `Remove photo: ${slide.caption}`);
+        removeButton.addEventListener('click', async () => {
+            if (!window.confirm(`Remove this photo from the public landing page?\n\n${slide.caption}`)) return;
+            removeButton.disabled = true;
+            try {
+                await deleteLandingSlide(slide);
+                showGalleryMessage('Photo removed from the public slideshow.');
+            } catch (error) {
+                console.error('Unable to remove landing page photo:', error);
+                showGalleryMessage(
+                    error.code === 'permission-denied' || error.code === 'storage/unauthorized'
+                        ? 'Removal was denied. Publish the updated Firestore and Storage rules and confirm administrator access.'
+                        : error.message || 'Unable to remove the photo. Check your connection and try again.',
+                    true
+                );
+                removeButton.disabled = false;
+            }
+        });
+
+        const details = document.createElement('div');
+        details.className = 'landing-gallery-card-details';
+        details.append(caption, removeButton);
+        card.append(details);
+        galleryList.append(card);
+    });
+}
+
+function loadLandingGallery() {
+    if (stopWatchingGallery) stopWatchingGallery();
+    galleryList.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'staff-loading';
+    loading.textContent = 'Loading landing page photos...';
+    galleryList.append(loading);
+
+    stopWatchingGallery = subscribeToLandingSlides(renderLandingGallery, (error) => {
+        console.error('Unable to load landing page photos:', error);
+        galleryCount.textContent = 'Unable to load photos';
+        galleryList.replaceChildren();
+        const errorMessage = document.createElement('p');
+        errorMessage.className = 'staff-empty-state';
+        errorMessage.textContent = 'Landing photos could not be loaded. Check the Firestore rules and your connection.';
+        galleryList.append(errorMessage);
+        showGalleryMessage('The slideshow may not update until its Firestore and Storage rules are published.', true);
+    });
 }
 
 function readLogoFile(file) {
@@ -201,6 +306,38 @@ brandingForm.addEventListener('submit', async (event) => {
 removeLogoButton.addEventListener('click', async () => {
     if (!currentLogo || !window.confirm('Remove the current logo and restore the default DA mark?')) return;
     await persistLogo('', 'Logo removed. The default DA mark is now in use.');
+});
+
+galleryForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = galleryFileInput.files[0];
+    if (!file) {
+        showGalleryMessage('Choose a photo before uploading.', true);
+        return;
+    }
+    if (!auth.currentUser) {
+        showGalleryMessage('Sign in as an administrator before uploading a photo.', true);
+        return;
+    }
+
+    gallerySubmitButton.disabled = true;
+    gallerySubmitButton.textContent = 'Uploading photo...';
+    try {
+        await uploadLandingSlide(file, galleryCaptionInput.value);
+        galleryForm.reset();
+        showGalleryMessage('Photo added. It is now available in the public landing page slideshow.');
+    } catch (error) {
+        console.error('Unable to upload landing page photo:', error);
+        showGalleryMessage(
+            error.code === 'permission-denied' || error.code === 'storage/unauthorized'
+                ? 'Upload was denied. Publish the updated Firestore and Storage rules and confirm administrator access.'
+                : error.message || 'Unable to upload the photo. Check your connection and try again.',
+            true
+        );
+    } finally {
+        gallerySubmitButton.disabled = false;
+        gallerySubmitButton.textContent = 'Add photo to slideshow';
+    }
 });
 
 signOutButton.addEventListener('click', async () => {
