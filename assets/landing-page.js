@@ -1,3 +1,4 @@
+import './css/assets/css/branding.js';
 import { subscribeToLandingSlides } from './landing-gallery.js';
 
 const gallerySection = document.getElementById('district-gallery');

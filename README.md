@@ -7,7 +7,9 @@ The root `index.html` is the public landing page. Staff can sign in or request a
 
 ## Public landing page slideshow
 
-Administrators can add and remove captioned district photos in the **Public landing page slideshow** panel on the Admin Dashboard. New photos appear first on the public landing page and the carousel updates live for visitors. Photo files are stored in Firebase Storage under `landing-slides/`; slide captions and paths are stored in the publicly readable `landing_slides` collection. Only administrator profiles can add or remove photos. Publish both `firestore.rules` and `storage.rules` before using the gallery. Uploads accept JPEG, PNG, and WebP files up to 5 MB; only publish photos approved for public sharing.
+Administrators can add and remove captioned district photos in the **Public landing page slideshow** panel on the Admin Dashboard. New photos appear first on the public landing page and the carousel updates live for visitors. To avoid requiring a Firebase Storage bucket, photos are compressed to a maximum 600 KB data URL and stored with their captions in the publicly readable `landing_slides` Firestore collection. The gallery shows up to five photos. Only administrator profiles can add or remove photos. Publish the updated `firestore.rules` before using the gallery; this uses Firestore storage and read quotas, so keep the gallery small and only publish photos approved for public sharing. Uploads accept JPEG, PNG, and WebP files up to 5 MB before compression.
+
+The district logo saved by an administrator is displayed on the public landing page and across district workspaces. The `settings/branding` document is publicly readable for this purpose, while only administrators can change it. Publish the updated `firestore.rules` for the landing page logo to appear.
 
 ## Profile photo storage (Supabase)
 

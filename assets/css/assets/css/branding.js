@@ -1,52 +1,42 @@
-import { auth, db } from '../../../firebase-config.js';
-import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { db } from '../../../firebase-config.js';
 import { doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const logoPattern = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
-let stopWatchingBranding = null;
 
 export function isValidLogo(logo) {
     return typeof logo === 'string' && logo.length <= 700000 && logoPattern.test(logo);
 }
 
 function applyLogo(logo) {
-    document.querySelectorAll('.sidebar-brand').forEach((brand) => {
+    document.querySelectorAll('.sidebar-brand, .brand-mark').forEach((brand) => {
         const existingLogo = brand.querySelector('[data-brand-logo]');
+        const isLandingBrand = brand.classList.contains('brand-mark');
         if (!logo) {
             existingLogo?.remove();
             brand.classList.remove('has-logo');
+            if (isLandingBrand) brand.querySelector('svg')?.removeAttribute('hidden');
             return;
         }
 
         const image = existingLogo || document.createElement('img');
         image.dataset.brandLogo = '';
-        image.className = 'sidebar-brand-logo';
+        image.className = isLandingBrand ? 'landing-brand-logo' : 'sidebar-brand-logo';
         image.alt = '';
         image.src = logo;
         if (!existingLogo) brand.insertBefore(image, brand.firstChild);
         brand.classList.add('has-logo');
+        if (isLandingBrand) brand.querySelector('svg')?.setAttribute('hidden', '');
     });
 }
 
-onAuthStateChanged(auth, (user) => {
-    if (stopWatchingBranding) {
-        stopWatchingBranding();
-        stopWatchingBranding = null;
-    }
-    if (!user) {
+onSnapshot(doc(db, 'settings', 'branding'), (snapshot) => {
+    const logo = snapshot.exists() ? snapshot.data().logo : '';
+    if (isValidLogo(logo)) {
+        applyLogo(logo);
+    } else {
+        if (logo) console.error('District logo setting has an unsupported image format.');
         applyLogo('');
-        return;
     }
-
-    stopWatchingBranding = onSnapshot(doc(db, 'settings', 'branding'), (snapshot) => {
-        const logo = snapshot.exists() ? snapshot.data().logo : '';
-        if (isValidLogo(logo)) {
-            applyLogo(logo);
-        } else {
-            if (logo) console.error('District logo setting has an unsupported image format.');
-            applyLogo('');
-        }
-    }, (error) => {
-        console.error('Unable to load district logo:', error);
-    });
+}, (error) => {
+    console.error('Unable to load district logo:', error);
 });

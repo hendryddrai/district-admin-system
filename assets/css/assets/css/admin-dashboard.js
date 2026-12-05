@@ -16,7 +16,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 import { isValidLogo } from './branding.js';
-import { deleteLandingSlide, subscribeToLandingSlides, uploadLandingSlide } from '../../../landing-gallery.js';
+import {
+    deleteLandingSlide,
+    MAX_LANDING_SLIDES,
+    subscribeToLandingSlides,
+    uploadLandingSlide
+} from '../../../landing-gallery.js';
 import './navigation.js';
 import { createStaffAvatar } from './staff-avatar.js';
 
@@ -62,6 +67,7 @@ let editingRecord = null;
 let staffRecords = [];
 let currentLogo = '';
 let selectedLogo = '';
+let gallerySlides = [];
 let stopWatchingGallery = null;
 
 const logoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -137,8 +143,10 @@ function showGalleryMessage(message, isError = false) {
 }
 
 function renderLandingGallery(slides) {
+    gallerySlides = slides;
     galleryList.replaceChildren();
-    galleryCount.textContent = `${slides.length} photo${slides.length === 1 ? '' : 's'}`;
+    galleryCount.textContent = `${slides.length} of ${MAX_LANDING_SLIDES} photos`;
+    gallerySubmitButton.disabled = slides.length >= MAX_LANDING_SLIDES;
     if (slides.some((slide) => !slide.imageUrl)) {
         showGalleryMessage('One or more saved photos could not be loaded. Remove the unavailable photo and upload it again.', true);
     }
@@ -186,8 +194,8 @@ function renderLandingGallery(slides) {
             } catch (error) {
                 console.error('Unable to remove landing page photo:', error);
                 showGalleryMessage(
-                    error.code === 'permission-denied' || error.code === 'storage/unauthorized'
-                        ? 'Removal was denied. Publish the updated Firestore and Storage rules and confirm administrator access.'
+                    error.code === 'permission-denied'
+                        ? 'Removal was denied. Publish the updated Firestore rules and confirm administrator access.'
                         : error.message || 'Unable to remove the photo. Check your connection and try again.',
                     true
                 );
@@ -219,7 +227,8 @@ function loadLandingGallery() {
         errorMessage.className = 'staff-empty-state';
         errorMessage.textContent = 'Landing photos could not be loaded. Check the Firestore rules and your connection.';
         galleryList.append(errorMessage);
-        showGalleryMessage('The slideshow may not update until its Firestore and Storage rules are published.', true);
+        gallerySubmitButton.disabled = true;
+        showGalleryMessage('The slideshow may not update until its Firestore rules are published.', true);
     });
 }
 
@@ -329,13 +338,13 @@ galleryForm.addEventListener('submit', async (event) => {
     } catch (error) {
         console.error('Unable to upload landing page photo:', error);
         showGalleryMessage(
-            error.code === 'permission-denied' || error.code === 'storage/unauthorized'
-                ? 'Upload was denied. Publish the updated Firestore and Storage rules and confirm administrator access.'
+            error.code === 'permission-denied'
+                ? 'Upload was denied. Publish the updated Firestore rules and confirm administrator access.'
                 : error.message || 'Unable to upload the photo. Check your connection and try again.',
             true
         );
     } finally {
-        gallerySubmitButton.disabled = false;
+        gallerySubmitButton.disabled = gallerySlides.length >= MAX_LANDING_SLIDES;
         gallerySubmitButton.textContent = 'Add photo to slideshow';
     }
 });

@@ -26,8 +26,8 @@
             <section id="admin-branding-panel" class="panel" aria-labelledby="admin-branding-heading" hidden>
                 <div class="staff-heading">
                     <div>
-                        <h3 id="admin-branding-heading">Sidebar logo</h3>
-                        <p>Choose the logo shown across district workspaces. PNG, JPEG, or WebP up to 512 KB.</p>
+                        <h3 id="admin-branding-heading">District logo</h3>
+                        <p>Choose the logo shown on the public landing page and across district workspaces. PNG, JPEG, or WebP up to 512 KB.</p>
                     </div>
                     <img id="admin-logo-preview" class="branding-preview" alt="Logo preview" hidden>
                 </div>
@@ -49,7 +49,7 @@
                 <div class="staff-heading">
                     <div>
                         <h3 id="admin-gallery-heading">Public landing page slideshow</h3>
-                        <p>Add district photos and captions. New photos appear first and are shown publicly on the home page.</p>
+                        <p>Add up to five district photos and captions. New photos appear first and are shown publicly on the home page.</p>
                     </div>
                     <span id="admin-gallery-count" class="section-chip">Loading photos...</span>
                 </div>
@@ -58,7 +58,7 @@
                         <div class="form-group">
                             <label for="admin-gallery-file">Photo</label>
                             <input id="admin-gallery-file" class="form-control" type="file" accept="image/jpeg,image/png,image/webp" required>
-                            <p class="branding-help">JPEG, PNG, or WebP up to 5 MB. Only publish photos you have permission to share publicly.</p>
+                            <p class="branding-help">JPEG, PNG, or WebP up to 5 MB. Photos are compressed before saving. Only publish images you have permission to share publicly.</p>
                         </div>
                         <div class="form-group">
                             <label for="admin-gallery-caption">Caption and image description</label>
@@ -67,7 +67,7 @@
                         </div>
                     </div>
                     <div class="branding-actions">
-                        <button id="admin-gallery-submit" class="btn-primary" type="submit">Add photo to slideshow</button>
+                        <button id="admin-gallery-submit" class="btn-primary" type="submit" disabled>Add photo to slideshow</button>
                     </div>
                     <p id="admin-gallery-message" class="branding-message" role="status" aria-live="polite" hidden></p>
                 </form>
