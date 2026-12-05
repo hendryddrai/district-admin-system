@@ -189,16 +189,14 @@ function renderLandingGallery(slides) {
             if (!window.confirm(`Remove this photo from the public landing page?\n\n${slide.caption}`)) return;
             removeButton.disabled = true;
             try {
-                await deleteLandingSlide(slide);
-                showGalleryMessage('Photo removed from the public slideshow.');
+                const result = await deleteLandingSlide(slide);
+                showGalleryMessage(
+                    result.warning || 'Photo removed from the public slideshow.',
+                    Boolean(result.warning)
+                );
             } catch (error) {
                 console.error('Unable to remove landing page photo:', error);
-                showGalleryMessage(
-                    error.code === 'permission-denied'
-                        ? 'Removal was denied. Publish the updated Firestore rules and confirm administrator access.'
-                        : error.message || 'Unable to remove the photo. Check your connection and try again.',
-                    true
-                );
+                showGalleryMessage(error.message || 'Unable to remove the photo. Check your connection and try again.', true);
                 removeButton.disabled = false;
             }
         });
@@ -225,10 +223,10 @@ function loadLandingGallery() {
         galleryList.replaceChildren();
         const errorMessage = document.createElement('p');
         errorMessage.className = 'staff-empty-state';
-        errorMessage.textContent = 'Landing photos could not be loaded. Check the Firestore rules and your connection.';
+        errorMessage.textContent = 'Landing photos could not be loaded. Check the Supabase function, Neon database, and your connection.';
         galleryList.append(errorMessage);
         gallerySubmitButton.disabled = true;
-        showGalleryMessage('The slideshow may not update until its Firestore rules are published.', true);
+        showGalleryMessage('The slideshow requires a deployed Supabase function and a configured Neon database.', true);
     });
 }
 
@@ -337,12 +335,7 @@ galleryForm.addEventListener('submit', async (event) => {
         showGalleryMessage('Photo added. It is now available in the public landing page slideshow.');
     } catch (error) {
         console.error('Unable to upload landing page photo:', error);
-        showGalleryMessage(
-            error.code === 'permission-denied'
-                ? 'Upload was denied. Publish the updated Firestore rules and confirm administrator access.'
-                : error.message || 'Unable to upload the photo. Check your connection and try again.',
-            true
-        );
+        showGalleryMessage(error.message || 'Unable to upload the photo. Check your connection and try again.', true);
     } finally {
         gallerySubmitButton.disabled = gallerySlides.length >= MAX_LANDING_SLIDES;
         gallerySubmitButton.textContent = 'Add photo to slideshow';

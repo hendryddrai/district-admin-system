@@ -7,7 +7,17 @@ The root `index.html` is the public landing page. Staff can sign in or request a
 
 ## Public landing page slideshow
 
-Administrators can add and remove captioned district photos in the **Public landing page slideshow** panel on the Admin Dashboard. New photos appear first on the public landing page and the carousel updates live for visitors. To avoid requiring a Firebase Storage bucket, photos are compressed to a maximum 600 KB data URL and stored with their captions in the publicly readable `landing_slides` Firestore collection. The gallery shows up to five photos. Only administrator profiles can add or remove photos. Publish the updated `firestore.rules` before using the gallery; this uses Firestore storage and read quotas, so keep the gallery small and only publish photos approved for public sharing. Uploads accept JPEG, PNG, and WebP files up to 5 MB before compression.
+Administrators can add and remove captioned district photos in the **Public landing page slideshow** panel on the Admin Dashboard. Images are compressed in the browser to at most 600 KB, stored in the public Supabase Storage bucket `Uploads`, and described by rows in Neon PostgreSQL's `public.landing_slides` table. The public landing page reads the metadata through a Supabase Edge Function and displays each caption as both visible text and the image description. The gallery is limited to five photos; uploads accept JPEG, PNG, and WebP files up to 5 MB before compression.
+
+To enable the slideshow:
+
+1. Set the Supabase publishable key in `assets/supabase-storage.js`. This is a public client key; never put the Supabase service-role key or Neon connection string in browser code.
+2. Ensure the public Supabase Storage bucket `Uploads` exists, allows public reads, and has a 3 MB file limit with JPEG and WebP MIME types allowed. Uploads and deletes are performed by the Edge Function using its server-side service-role secret.
+3. Run `supabase/migrations/20261205000000_create_landing_slides.sql` in the Neon SQL editor.
+4. Configure the Edge Function secrets in Supabase: `NEON_DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_GALLERY_BUCKET`, and `FIREBASE_PROJECT_ID`. Use the Neon connection string and Supabase service-role key only as server-side secrets.
+5. Link the Supabase CLI to the project, set those function secrets, and deploy with `supabase functions deploy landing-gallery`.
+
+The function validates Firebase ID-token claims against the configured project and asks Firestore to verify the token while reading the caller's own profile. It allows uploads or deletes only when that profile has `role: admin`. Its gateway JWT check is disabled because requests use Firebase tokens; admin authorization is enforced inside the function. Public gallery changes are refreshed within 30 seconds. Existing Firestore/Firebase Storage gallery photos are not migrated automatically; re-upload them through the Admin Dashboard.
 
 The district logo saved by an administrator is displayed on the public landing page and across district workspaces. The `settings/branding` document is publicly readable for this purpose, while only administrators can change it. Publish the updated `firestore.rules` for the landing page logo to appear.
 

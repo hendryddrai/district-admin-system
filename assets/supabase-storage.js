@@ -1,8 +1,9 @@
 import { auth } from './firebase-config.js';
 
-const supabaseUrl = '';
-const supabasePublishableKey = '';
-const bucketName = 'profile-photos';
+export const supabaseUrl = 'https://lqeytpwcgbqkutvlxwhp.supabase.co';
+export const supabasePublishableKey = '';
+export const profilePhotoBucketName = 'profile-photos';
+export const landingGalleryBucketName = 'Uploads';
 const signedUrlLifetimeSeconds = 15 * 60;
 let supabaseClientPromise;
 const signedUrlCache = new Map();
@@ -36,7 +37,7 @@ async function getStorage() {
     }
 
     const client = await supabaseClientPromise;
-    return client.storage.from(bucketName);
+    return client.storage.from(profilePhotoBucketName);
 }
 
 export async function uploadProfilePhoto(userId, photo) {

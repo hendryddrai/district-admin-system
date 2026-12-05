@@ -389,26 +389,5 @@ service cloud.firestore {
       allow delete: if isAdmin() && settingId == 'branding';
     }
 
-    match /landing_slides/{slideId} {
-      allow read: if true;
-      allow create: if isAdmin()
-        && request.resource.data.keys().hasAll([
-          'image_data', 'caption', 'created_at'
-        ])
-        && request.resource.data.keys().hasOnly([
-          'image_data', 'caption', 'created_at'
-        ])
-        && request.resource.data.image_data is string
-        && request.resource.data.image_data.size() <= 600000
-        && request.resource.data.image_data.matches(
-          '^data:image/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$'
-        )
-        && request.resource.data.caption is string
-        && request.resource.data.caption.size() > 0
-        && request.resource.data.caption.size() <= 160
-        && request.resource.data.created_at == request.time;
-      allow update: if false;
-      allow delete: if isAdmin();
-    }
   }
 }
