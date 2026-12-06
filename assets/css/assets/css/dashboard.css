@@ -57,12 +57,19 @@ section[id] {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    color: inherit;
     font-size: 1.2rem;
     font-weight: 700;
     padding: 0.5rem 0.75rem 1.25rem;
     border-bottom: 1px solid rgb(148 163 184 / 0.18);
     margin-bottom: 1.5rem;
     letter-spacing: 0.02em;
+    text-decoration: none;
+}
+
+.sidebar-brand:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 3px;
 }
 
 .sidebar-brand::before {

@@ -3,6 +3,15 @@ import { doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/fireb
 
 const logoPattern = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
+document.querySelectorAll('.sidebar-brand').forEach((brand) => {
+    const homeLink = document.createElement('a');
+    homeLink.className = brand.className;
+    homeLink.href = '../../../../index.html';
+    homeLink.setAttribute('aria-label', 'District Administration portal home');
+    homeLink.append(...brand.childNodes);
+    brand.replaceWith(homeLink);
+});
+
 export function isValidLogo(logo) {
     return typeof logo === 'string' && logo.length <= 700000 && logoPattern.test(logo);
 }
