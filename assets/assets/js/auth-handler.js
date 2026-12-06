@@ -1,6 +1,6 @@
 // assets/js/auth-handler.js
 import { auth, db } from '../../firebase-config.js';
-import { deleteProfilePhoto, uploadProfilePhoto } from '../../supabase-storage.js';
+import { deleteProfilePhoto, uploadProfilePhoto } from '../../firebase-media.js';
 import {
     createUserWithEmailAndPassword,
     deleteUser,
@@ -281,7 +281,7 @@ registrationForm.addEventListener('submit', async (event) => {
     const pendingTimer = window.setTimeout(() => {
         if (!registerSubmit.disabled) return;
         const message = registrationStep === 'upload your profile photo'
-            ? 'The optional photo upload is taking longer than expected. Check Supabase Storage configuration and your connection; registration will continue without the photo if the upload fails.'
+            ? 'The optional photo upload is taking longer than expected. Check the media service and your connection; registration will continue without the photo if the upload fails.'
             : registrationStep === 'save your profile'
                 ? 'Account created, but Firestore has not acknowledged the profile save. Check your connection, confirm a Firestore database exists, and verify its security rules. Do not retry yet; this account may already exist.'
                 : `Still waiting for Firebase Authentication to ${registrationStep}. Check your connection and Firebase configuration.`;
@@ -308,7 +308,7 @@ registrationForm.addEventListener('submit', async (event) => {
             } catch (photoError) {
                 console.error('Unable to upload optional profile photo:', photoError);
                 photoUploadFailed = true;
-                const reason = photoError.message || 'Check the Supabase Storage configuration and access policies.';
+                const reason = photoError.message || 'Check the Cloudflare Worker and Neon configuration.';
                 showMessage(registrationMessage, `Photo upload failed: ${reason}. Registration will continue without a photo.`, 'info');
             }
         }

@@ -1,4 +1,4 @@
-import { getProfilePhotoUrl } from '../../../supabase-storage.js';
+import { getProfilePhotoUrl } from '../../../firebase-media.js';
 
 function isProfilePhotoUrl(value) {
     try {
@@ -11,7 +11,7 @@ function isProfilePhotoUrl(value) {
     }
 }
 
-function isSupabaseProfilePhotoPath(value) {
+function isStoredProfilePhotoPath(value) {
     return typeof value === 'string'
         && /^[A-Za-z0-9_-]+\/avatar$/.test(value);
 }
@@ -45,11 +45,11 @@ export function createStaffAvatar(name, department, photoReference) {
 
     if (isProfilePhotoUrl(photoReference)) {
         addProfilePhoto(avatar, photoReference, initials);
-    } else if (isSupabaseProfilePhotoPath(photoReference)) {
+    } else if (isStoredProfilePhotoPath(photoReference)) {
         getProfilePhotoUrl(photoReference).then((url) => {
             if (avatar.isConnected) addProfilePhoto(avatar, url, initials);
         }).catch((error) => {
-            console.error('Unable to load staff profile photo from Supabase Storage:', error);
+            console.error('Unable to load staff profile photo from the media API:', error);
         });
     }
 

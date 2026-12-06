@@ -1,6 +1,6 @@
 import { auth, db } from '../../../firebase-config.js';
 import { updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { uploadProfilePhoto } from '../../../supabase-storage.js';
+import { uploadProfilePhoto } from '../../../firebase-media.js';
 import { createStaffAvatar } from './staff-avatar.js';
 
 const profilePhotoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);

@@ -223,10 +223,10 @@ function loadLandingGallery() {
         galleryList.replaceChildren();
         const errorMessage = document.createElement('p');
         errorMessage.className = 'staff-empty-state';
-        errorMessage.textContent = 'Landing photos could not be loaded. Check the Supabase function, Neon database, and your connection.';
+        errorMessage.textContent = 'Landing photos could not be loaded. Check the Cloudflare Worker, Neon database, and your connection.';
         galleryList.append(errorMessage);
         gallerySubmitButton.disabled = true;
-        showGalleryMessage('The slideshow requires a deployed Supabase function and a configured Neon database.', true);
+        showGalleryMessage('The slideshow requires a deployed Cloudflare Worker and a configured Neon database.', true);
     });
 }
 

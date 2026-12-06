@@ -12,6 +12,13 @@ const firebaseConfig = {
     measurementId: "G-PV19D7J6HV"
 };
 
+export const mediaApiUrl = 'https://dams-media-api.dams-media-api.workers.dev';
+export function getMediaApiUrl(path = '') {
+    if (!mediaApiUrl) {
+        throw new Error('Set the Cloudflare Worker URL in assets/firebase-config.js.');
+    }
+    return `${mediaApiUrl.replace(/\/$/, '')}${path}`;
+}
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);

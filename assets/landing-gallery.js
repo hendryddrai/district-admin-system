@@ -1,9 +1,4 @@
-import { auth } from './firebase-config.js';
-import {
-    landingGalleryBucketName,
-    supabasePublishableKey,
-    supabaseUrl
-} from './supabase-storage.js';
+import { auth, getMediaApiUrl } from './firebase-config.js';
 
 export const MAX_LANDING_SLIDES = 5;
 
@@ -13,7 +8,6 @@ const maximumImageDataLength = 600000;
 const maximumImageDimension = 1600;
 const maximumCaptionLength = 160;
 const encodedImagePattern = /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
-const objectPathPattern = /^landing-slides\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|webp)$/i;
 const activeRefreshers = new Set();
 
 function canvasToBlob(canvas, type, quality) {
@@ -72,19 +66,12 @@ export async function compressLandingPhoto(file) {
     }
 }
 
-function getGalleryApiUrl() {
-    if (!supabaseUrl || !supabasePublishableKey) {
-        throw new Error('Set the Supabase project URL and publishable key in assets/supabase-storage.js.');
-    }
-    return `${supabaseUrl.replace(/\/$/, '')}/functions/v1/landing-gallery`;
-}
-
-async function callGalleryApi(method, body, token) {
-    const headers = { apikey: supabasePublishableKey };
+async function callGalleryApi(path, method, body, token) {
+    const headers = {};
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
 
-    const response = await fetch(getGalleryApiUrl(), {
+    const response = await fetch(getMediaApiUrl(path), {
         method,
         headers,
         body: body ? JSON.stringify(body) : undefined
@@ -96,13 +83,8 @@ async function callGalleryApi(method, body, token) {
     return result;
 }
 
-function getPublicImageUrl(objectPath) {
-    const encodedPath = objectPath.split('/').map(encodeURIComponent).join('/');
-    return `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/public/${encodeURIComponent(landingGalleryBucketName)}/${encodedPath}`;
-}
-
 async function loadSlides() {
-    const result = await callGalleryApi('GET');
+    const result = await callGalleryApi('/gallery', 'GET');
     if (!Array.isArray(result?.slides)) {
         throw new Error('The gallery service returned an invalid photo list.');
     }
@@ -110,15 +92,14 @@ async function loadSlides() {
     return result.slides.map((slide) => {
         if (typeof slide.id !== 'string'
             || typeof slide.caption !== 'string'
-            || !slide.caption.trim()
-            || !objectPathPattern.test(slide.object_path)) {
+            || !slide.caption.trim()) {
             throw new Error('The gallery service returned invalid photo details.');
         }
 
         return {
             id: slide.id,
             caption: slide.caption,
-            imageUrl: getPublicImageUrl(slide.object_path)
+            imageUrl: getMediaApiUrl(`/gallery/${encodeURIComponent(slide.id)}/image`)
         };
     });
 }
@@ -178,7 +159,7 @@ export async function uploadLandingSlide(file, caption) {
         throw new Error('The compressed photo has an unsupported format.');
     }
 
-    await callGalleryApi('POST', {
+    await callGalleryApi('/gallery', 'POST', {
         image_data: imageData,
         caption: caption.trim()
     }, await getAdminToken());
@@ -190,7 +171,12 @@ export async function deleteLandingSlide(slide) {
         throw new Error('The selected landing photo has invalid details.');
     }
 
-    const result = await callGalleryApi('DELETE', { id: slide.id }, await getAdminToken());
+    const result = await callGalleryApi(
+        `/gallery/${encodeURIComponent(slide.id)}`,
+        'DELETE',
+        null,
+        await getAdminToken()
+    );
     await refreshSubscribedGalleries();
     return result;
 }

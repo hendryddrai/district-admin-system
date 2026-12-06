@@ -7,63 +7,28 @@ The root `index.html` is the public landing page. Staff can sign in or request a
 
 ## Public landing page slideshow
 
-Administrators can add and remove captioned district photos in the **Public landing page slideshow** panel on the Admin Dashboard. Images are compressed in the browser to at most 600 KB, stored in the public Supabase Storage bucket `Uploads`, and described by rows in Neon PostgreSQL's `public.landing_slides` table. The public landing page reads the metadata through a Supabase Edge Function and displays each caption as both visible text and the image description. The gallery is limited to five photos; uploads accept JPEG, PNG, and WebP files up to 5 MB before compression.
+Administrators can add and remove captioned district photos in the **Public landing page slideshow** panel on the Admin Dashboard. The browser compresses images before sending them to the Cloudflare Worker, which stores the photo data and captions in Neon PostgreSQL's `public.landing_slides` table. The public landing page reads the captions and images through that Worker. The gallery is limited to five photos; uploads accept JPEG, PNG, and WebP files up to 5 MB before compression.
 
 To enable the slideshow:
 
-1. Set the Supabase publishable key in `assets/supabase-storage.js`. This is a public client key; never put the Supabase service-role key or Neon connection string in browser code.
-2. Ensure the public Supabase Storage bucket `Uploads` exists, allows public reads, and has a 3 MB file limit with JPEG and WebP MIME types allowed. Uploads and deletes are performed by the Edge Function using its server-side service-role secret.
-3. Run `supabase/migrations/20261205000000_create_landing_slides.sql` in the Neon SQL editor.
-4. Configure the Edge Function secrets in Supabase: `NEON_DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_GALLERY_BUCKET`, and `FIREBASE_PROJECT_ID`. Use the Neon connection string and Supabase service-role key only as server-side secrets.
-5. Link the Supabase CLI to the project, set those function secrets, and deploy with `supabase functions deploy landing-gallery`.
+1. In Neon SQL Editor, run `database/migrations/20261205000000_create_landing_slides.sql` followed by `database/migrations/20261205010000_add_neon_media_storage.sql`. If the first migration was already run, run only the second.
+2. Install Node.js 22 or newer. In PowerShell, open the `cloudflare` directory and run `npm.cmd install`, then authenticate with `npx.cmd wrangler login`.
+3. From the `cloudflare` directory, set the Neon pooled connection string as a Worker secret with `npx.cmd wrangler secret put NEON_DATABASE_URL`. The CLI prompts for the value; do not put it in browser code or commit it.
+4. Deploy the Worker with `npm.cmd run deploy`. Wrangler prints its `workers.dev` URL; set that URL as `mediaApiUrl` in `assets/firebase-config.js` and publish the updated app code.
 
-The function validates Firebase ID-token claims against the configured project and asks Firestore to verify the token while reading the caller's own profile. It allows uploads or deletes only when that profile has `role: admin`. Its gateway JWT check is disabled because requests use Firebase tokens; admin authorization is enforced inside the function. Public gallery changes are refreshed within 30 seconds. Existing Firestore/Firebase Storage gallery photos are not migrated automatically; re-upload them through the Admin Dashboard.
+The Worker verifies Firebase ID tokens and checks the caller's Firestore profile before allowing gallery uploads or deletes; only profiles with `role: admin` can manage gallery photos. Profile uploads and deletes are limited to the photo owner, and profile reads require Firebase sign-in. Public gallery changes are refreshed within 30 seconds. Cloudflare plan limits or charges may apply.
+
+Existing gallery rows and files previously stored in Supabase are not migrated automatically. Re-upload those photos through the Admin Dashboard. The old copies are not deleted automatically.
 
 The district logo saved by an administrator is displayed on the public landing page and across district workspaces. The `settings/branding` document is publicly readable for this purpose, while only administrators can change it. Publish the updated `firestore.rules` for the landing page logo to appear.
 
-## Profile photo storage (Supabase)
+## Profile photo storage (Neon)
 
-Firebase Authentication and Firestore remain in use. New registration profile photos are stored in a private Supabase Storage bucket named `profile-photos`; existing Firebase photo URLs continue to be displayed.
+Firebase Authentication and Firestore remain in use. New registration and profile-edit photos are stored in Neon PostgreSQL's `public.profile_photos` table. The Cloudflare Worker authenticates requests and limits uploads/deletes to the photo owner. Any signed-in app user can view profile photos, matching the prior storage access policy. Existing Firebase Storage photo URLs continue to be displayed.
 
-Before enabling profile photo uploads:
+Profile photo uploads use the same Neon migration and Cloudflare Worker deployment described above. The original upload limit is 5 MB; registration photos are compressed in the browser before upload. Existing Supabase profile-photo files are not migrated automatically, so users whose photo references point to Supabase must upload their photos again. The old copies are not deleted automatically.
 
-1. Configure Firebase as a third-party authentication provider in the Supabase project, following Supabase's Firebase integration instructions. The browser uses the signed-in Firebase user's ID token for Storage access.
-2. Create a **private** Storage bucket named `profile-photos`, with a 5 MB file-size limit and `image/jpeg`, `image/png`, and `image/webp` allowed MIME types.
-3. Add the Supabase project URL and publishable key to `assets/supabase-storage.js`.
-4. Run these policies in the Supabase SQL editor. They let signed-in app users read profile photos, while each user can only create, replace, or delete their own photo:
-
-```sql
-create policy "Authenticated users can read profile photos"
-on storage.objects for select to authenticated
-using (bucket_id = 'profile-photos');
-
-create policy "Users can upload their own profile photo"
-on storage.objects for insert to authenticated
-with check (
-  bucket_id = 'profile-photos'
-  and (storage.foldername(name))[1] = (auth.jwt() ->> 'sub')
-);
-
-create policy "Users can replace their own profile photo"
-on storage.objects for update to authenticated
-using (
-  bucket_id = 'profile-photos'
-  and (storage.foldername(name))[1] = (auth.jwt() ->> 'sub')
-)
-with check (
-  bucket_id = 'profile-photos'
-  and (storage.foldername(name))[1] = (auth.jwt() ->> 'sub')
-);
-
-create policy "Users can delete their own profile photo"
-on storage.objects for delete to authenticated
-using (
-  bucket_id = 'profile-photos'
-  and (storage.foldername(name))[1] = (auth.jwt() ->> 'sub')
-);
-```
-
-Photo objects use the Firebase UID as their folder name. Supabase photo URLs are short-lived signed URLs generated when staff directories render. Existing Firebase Storage objects are not copied or deleted by this change.
+Profile photos are served through authenticated Worker requests and kept in memory as browser object URLs. The Neon connection string is configured only as a Worker secret; it is never exposed to the browser.
 
 ## Staff profile updates
 

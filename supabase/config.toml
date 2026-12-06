@@ -1,4 +1,0 @@
-project_id = "district-admin-system"
-
-[functions.landing-gallery]
-verify_jwt = false
