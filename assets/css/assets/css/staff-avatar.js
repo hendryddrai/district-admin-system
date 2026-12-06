@@ -55,3 +55,17 @@ export function createStaffAvatar(name, department, photoReference) {
 
     return avatar;
 }
+
+export function renderSignedInUserBadge(container, profile, fallbackEmail = '') {
+    const displayName = profile.fullname || fallbackEmail || 'Staff member';
+    const avatarName = profile.fullname || 'Staff member';
+    const role = typeof profile.role === 'string' ? profile.role.toUpperCase() : '';
+    const label = document.createElement('span');
+    label.className = 'user-badge-label';
+    label.textContent = role ? `${displayName} (${role})` : displayName;
+
+    const avatar = createStaffAvatar(avatarName, profile.department, profile.profile_photo);
+    avatar.classList.add('user-badge-avatar');
+    container.replaceChildren(avatar, label);
+    container.classList.add('user-badge-profile');
+}

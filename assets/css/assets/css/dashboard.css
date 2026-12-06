@@ -255,6 +255,26 @@ section[id] {
     box-shadow: 0 0 0 4px rgb(22 163 74 / 0.12);
 }
 
+.user-badge-profile {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.user-badge-profile .staff-avatar {
+    flex-basis: 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.68rem;
+    box-shadow: none;
+}
+
+.user-badge-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Stats Grid */
 .stats-grid {
     display: grid;

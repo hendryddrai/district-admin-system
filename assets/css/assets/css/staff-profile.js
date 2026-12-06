@@ -1,7 +1,7 @@
 import { auth, db } from '../../../firebase-config.js';
 import { updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { uploadProfilePhoto } from '../../../firebase-media.js';
-import { createStaffAvatar } from './staff-avatar.js';
+import { createStaffAvatar, renderSignedInUserBadge } from './staff-avatar.js';
 
 const profilePhotoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const maxProfilePhotoBytes = 5 * 1024 * 1024;
@@ -21,8 +21,9 @@ function setMessage(element, message, type) {
 export function createStaffProfileEditor(user, profile, userDisplay) {
     const topbar = document.querySelector('.topbar');
     const navLinks = document.querySelector('.sidebar .nav-links');
-    if (!topbar || !navLinks) throw new Error('Department navigation is incomplete.');
+    if (!topbar || !navLinks || !userDisplay) throw new Error('Department navigation is incomplete.');
     if (document.getElementById('staff-profile-dialog')) return;
+    renderSignedInUserBadge(userDisplay, profile, user.email);
 
     let openButton = topbar.querySelector('.staff-profile-open');
     if (!openButton) {
@@ -220,7 +221,7 @@ export function createStaffProfileEditor(user, profile, userDisplay) {
             profile.fullname = fullname;
             if (canEditJobTitle) profile.job_title = jobTitle;
             if (updates.profile_photo) profile.profile_photo = updates.profile_photo;
-            userDisplay.textContent = `${fullname} (${profile.role.toUpperCase()})`;
+            renderSignedInUserBadge(userDisplay, profile, user.email);
             photoInput.value = '';
             releasePreviewObjectUrl();
             renderCurrentPhoto(profile.profile_photo);

@@ -1,7 +1,7 @@
 import { auth, db } from '../../../firebase-config.js';
 import './branding.js';
 import './navigation.js';
-import { createStaffAvatar } from './staff-avatar.js';
+import { createStaffAvatar, renderSignedInUserBadge } from './staff-avatar.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
     collection,
@@ -63,7 +63,7 @@ onAuthStateChanged(auth, async (user) => {
             }
         }
 
-        userDisplay.textContent = `${profile.fullname || user.email} (${profile.role.toUpperCase()})`;
+        renderSignedInUserBadge(userDisplay, profile, user.email);
         loadDepartmentStaff();
         loadDepartmentRequests();
     } catch (error) {

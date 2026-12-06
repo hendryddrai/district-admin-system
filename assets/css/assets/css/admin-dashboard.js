@@ -26,7 +26,7 @@ import {
     uploadLandingSlide
 } from '../../../landing-gallery.js';
 import './navigation.js';
-import { createStaffAvatar } from './staff-avatar.js';
+import { createStaffAvatar, renderSignedInUserBadge } from './staff-avatar.js';
 
 const adminUserDisplay = document.getElementById('admin-user-display');
 const pendingRequestsGrid = document.getElementById('admin-pending-requests');
@@ -115,7 +115,7 @@ onAuthStateChanged(auth, async (user) => {
             return;
         }
 
-        adminUserDisplay.textContent = `${profile.data().fullname || user.email} (ADMIN)`;
+        renderSignedInUserBadge(adminUserDisplay, profile.data(), user.email);
         addStaffButton.hidden = false;
         brandingPanel.hidden = false;
         adminContactsPanel.hidden = false;

@@ -44,7 +44,7 @@ Profile photos are served through authenticated Worker requests and kept in memo
 
 ## Staff profile updates
 
-Staff can use the highlighted **Edit my profile** button in the left navigation or the top bar to update their own full name, job title, and profile photo from any department workspace. Email, department assignment, role, account status, and approval remain administrator-controlled. Publish the updated `firestore.rules` before enabling profile updates; self-service writes are limited to those profile fields.
+Staff can use the highlighted **Edit my profile** button in the left navigation or the top bar to update their own full name, job title, and profile photo from any department workspace. Profile photos appear in staff directories and beside the signed-in user's name in dashboard and workspace headers. Email, department assignment, role, account status, and approval remain administrator-controlled. Publish the updated `firestore.rules` before enabling profile updates; self-service writes are limited to those profile fields.
 
 ## Department-scoped staff access
 
