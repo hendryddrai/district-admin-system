@@ -33,6 +33,38 @@
     </header>
 
     <main id="main-content">
+        <section class="district-gallery" id="district-gallery" aria-labelledby="gallery-title" hidden>
+            <div class="page-width">
+                <div class="gallery-heading">
+                    <p class="eyebrow section-eyebrow">Local life, in focus</p>
+                    <h2 id="gallery-title">A window into the district.</h2>
+                    <p>Photos shared by district administrators, bringing community places and moments to the front page.</p>
+                </div>
+                <div class="gallery-showcase" id="gallery-showcase" aria-roledescription="carousel" aria-label="District photo slideshow">
+                    <div class="gallery-photo-wrap">
+                        <img id="gallery-image" class="gallery-image" alt="" decoding="async">
+                        <span id="gallery-counter" class="gallery-counter"></span>
+                    </div>
+                    <div class="gallery-copy">
+                        <p class="eyebrow gallery-eyebrow">District in focus</p>
+                        <h3>Stories from across our community.</h3>
+                        <p id="gallery-caption" class="gallery-caption"></p>
+                        <div class="gallery-controls">
+                            <button id="gallery-previous" class="gallery-control" type="button" aria-label="Previous photo">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                            <button id="gallery-next" class="gallery-control" type="button" aria-label="Next photo">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                            <span id="gallery-dots" class="gallery-dots" role="group" aria-label="Choose a photo"></span>
+                            <button id="gallery-pause" class="gallery-pause" type="button" aria-pressed="false">Pause</button>
+                        </div>
+                        <p id="gallery-announcement" class="visually-hidden" aria-live="polite"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section class="hero page-width" aria-labelledby="hero-title">
             <div class="hero-copy">
                 <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> One connected district</p>
@@ -101,38 +133,6 @@
                 </div>
                 <div class="visual-decoration decoration-top" aria-hidden="true"></div>
                 <div class="visual-decoration decoration-bottom" aria-hidden="true"></div>
-            </div>
-        </section>
-
-        <section class="district-gallery" id="district-gallery" aria-labelledby="gallery-title" hidden>
-            <div class="page-width">
-                <div class="gallery-heading">
-                    <p class="eyebrow section-eyebrow">Local life, in focus</p>
-                    <h2 id="gallery-title">A window into the district.</h2>
-                    <p>Photos shared by district administrators, bringing community places and moments to the front page.</p>
-                </div>
-                <div class="gallery-showcase" id="gallery-showcase" aria-roledescription="carousel" aria-label="District photo slideshow">
-                    <div class="gallery-photo-wrap">
-                        <img id="gallery-image" class="gallery-image" alt="" decoding="async">
-                        <span id="gallery-counter" class="gallery-counter"></span>
-                    </div>
-                    <div class="gallery-copy">
-                        <p class="eyebrow gallery-eyebrow">District in focus</p>
-                        <h3>Stories from across our community.</h3>
-                        <p id="gallery-caption" class="gallery-caption"></p>
-                        <div class="gallery-controls">
-                            <button id="gallery-previous" class="gallery-control" type="button" aria-label="Previous photo">
-                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                            <button id="gallery-next" class="gallery-control" type="button" aria-label="Next photo">
-                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                            <span id="gallery-dots" class="gallery-dots" role="group" aria-label="Choose a photo"></span>
-                            <button id="gallery-pause" class="gallery-pause" type="button" aria-pressed="false">Pause</button>
-                        </div>
-                        <p id="gallery-announcement" class="visually-hidden" aria-live="polite"></p>
-                    </div>
-                </div>
             </div>
         </section>
 
