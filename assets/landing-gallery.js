@@ -1,8 +1,15 @@
 import { auth, getMediaApiUrl } from './firebase-config.js';
 
 export const MAX_LANDING_SLIDES = 5;
+export const LANDING_DEPARTMENT_CARDS = [
+    { slug: 'health', label: 'Health' },
+    { slug: 'education', label: 'Education' },
+    { slug: 'works', label: 'Works & Infrastructure' },
+    { slug: 'finance', label: 'Finance & Planning' }
+];
 
 const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const departmentPhotoSlugs = new Set(LANDING_DEPARTMENT_CARDS.map(({ slug }) => slug));
 const maximumInputSize = 5 * 1024 * 1024;
 const maximumImageDataLength = 600000;
 const maximumImageDimension = 1600;
@@ -60,13 +67,13 @@ export async function compressLandingPhoto(file) {
             }
             scale *= 0.75;
         }
-        throw new Error('The photo could not be compressed enough for the gallery. Choose a smaller image.');
+        throw new Error('The photo could not be compressed enough for upload. Choose a smaller image.');
     } finally {
         bitmap.close();
     }
 }
 
-async function callGalleryApi(path, method, body, token) {
+async function callMediaApi(path, method, body, token) {
     const headers = {};
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -78,13 +85,13 @@ async function callGalleryApi(path, method, body, token) {
     });
     const result = await response.json().catch(() => null);
     if (!response.ok) {
-        throw new Error(result?.error || `The gallery service returned HTTP ${response.status}.`);
+        throw new Error(result?.error || `The media service returned HTTP ${response.status}.`);
     }
     return result;
 }
 
 async function loadSlides() {
-    const result = await callGalleryApi('/gallery', 'GET');
+    const result = await callMediaApi('/gallery', 'GET');
     if (!Array.isArray(result?.slides)) {
         throw new Error('The gallery service returned an invalid photo list.');
     }
@@ -138,7 +145,7 @@ async function refreshSubscribedGalleries() {
 
 async function getAdminToken() {
     if (!auth.currentUser) {
-        throw new Error('Sign in as an administrator before changing landing page photos.');
+        throw new Error('Sign in as an administrator before changing public landing page photos.');
     }
     return auth.currentUser.getIdToken();
 }
@@ -159,7 +166,7 @@ export async function uploadLandingSlide(file, caption) {
         throw new Error('The compressed photo has an unsupported format.');
     }
 
-    await callGalleryApi('/gallery', 'POST', {
+    await callMediaApi('/gallery', 'POST', {
         image_data: imageData,
         caption: caption.trim()
     }, await getAdminToken());
@@ -171,7 +178,7 @@ export async function deleteLandingSlide(slide) {
         throw new Error('The selected landing photo has invalid details.');
     }
 
-    const result = await callGalleryApi(
+    const result = await callMediaApi(
         `/gallery/${encodeURIComponent(slide.id)}`,
         'DELETE',
         null,
@@ -179,4 +186,64 @@ export async function deleteLandingSlide(slide) {
     );
     await refreshSubscribedGalleries();
     return result;
+}
+
+export async function loadLandingDepartmentPhotos() {
+    const result = await callMediaApi('/department-photos', 'GET');
+    if (!Array.isArray(result?.photos)) {
+        throw new Error('The media service returned an invalid department photo list.');
+    }
+
+    const savedDepartments = new Set();
+    result.photos.forEach((photo) => {
+        if (!photo || !departmentPhotoSlugs.has(photo.department)) {
+            throw new Error('The media service returned an invalid department photo.');
+        }
+        savedDepartments.add(photo.department);
+    });
+
+    return LANDING_DEPARTMENT_CARDS.map(({ slug, label }) => ({
+        slug,
+        label,
+        imageUrl: savedDepartments.has(slug)
+            ? getMediaApiUrl(`/department-photos/${slug}/image`)
+            : ''
+    }));
+}
+
+export async function uploadLandingDepartmentPhoto(department, file) {
+    if (!departmentPhotoSlugs.has(department)) {
+        throw new Error('Choose a valid department card.');
+    }
+    if (!file || !allowedImageTypes.has(file.type)) {
+        throw new Error('Choose a JPEG, PNG, or WebP photo.');
+    }
+    if (file.size === 0 || file.size > maximumInputSize) {
+        throw new Error('Choose a photo larger than 0 bytes and no larger than 5 MB.');
+    }
+
+    const imageData = await compressLandingPhoto(file);
+    if (!encodedImagePattern.test(imageData)) {
+        throw new Error('The compressed photo has an unsupported format.');
+    }
+
+    await callMediaApi(
+        `/department-photos/${department}`,
+        'PUT',
+        { image_data: imageData },
+        await getAdminToken()
+    );
+}
+
+export async function deleteLandingDepartmentPhoto(department) {
+    if (!departmentPhotoSlugs.has(department)) {
+        throw new Error('Choose a valid department card.');
+    }
+
+    await callMediaApi(
+        `/department-photos/${department}`,
+        'DELETE',
+        null,
+        await getAdminToken()
+    );
 }

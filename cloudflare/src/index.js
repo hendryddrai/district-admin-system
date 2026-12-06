@@ -11,6 +11,7 @@ const maxGalleryRequestBytes = 650000;
 const maxProfilePhotoBytes = 5 * 1024 * 1024;
 const galleryImagePattern = /^data:(image\/(?:jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
 const allowedProfilePhotoTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const departmentPhotoSlugs = new Set(['health', 'education', 'works', 'finance']);
 const userIdPattern = /^[A-Za-z0-9_-]{1,128}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -75,7 +76,7 @@ async function requireAdministrator(identity) {
         throw new ApiError(401, 'Your Firebase session is invalid or expired. Sign in again.');
     }
     if (response.status === 403 || response.status === 404) {
-        throw new ApiError(403, 'Administrator access is required to manage landing page photos.');
+        throw new ApiError(403, 'Administrator access is required to manage public landing page media.');
     }
     if (!response.ok) {
         throw new ApiError(502, 'The administrator profile could not be verified.');
@@ -83,7 +84,7 @@ async function requireAdministrator(identity) {
 
     const profile = await response.json();
     if (profile.fields?.role?.stringValue !== 'admin') {
-        throw new ApiError(403, 'Administrator access is required to manage landing page photos.');
+        throw new ApiError(403, 'Administrator access is required to manage public landing page media.');
     }
 }
 
@@ -240,6 +241,86 @@ async function removeLandingSlide(request, env, slideId) {
     return jsonResponse({ removed: true });
 }
 
+function getDepartmentPhotoSlug(value) {
+    if (!departmentPhotoSlugs.has(value)) {
+        throw new ApiError(404, 'The requested department photo was not found.');
+    }
+    return value;
+}
+
+async function listDepartmentPhotos(env) {
+    const sql = getSql(env);
+    const photos = await sql`
+        SELECT department
+        FROM public.department_card_photos
+        ORDER BY department
+    `;
+    return jsonResponse({ photos });
+}
+
+async function sendDepartmentPhoto(env, department) {
+    const sql = getSql(env);
+    const rows = await sql`
+        SELECT image_data, image_type
+        FROM public.department_card_photos
+        WHERE department = ${department}
+        LIMIT 1
+    `;
+    if (!rows[0]) throw new ApiError(404, 'The department photo was not found.');
+
+    return new Response(decodeBase64(rows[0].image_data), {
+        status: 200,
+        headers: {
+            ...corsHeaders,
+            'Cache-Control': 'no-store',
+            'Content-Type': rows[0].image_type
+        }
+    });
+}
+
+async function saveDepartmentPhoto(request, env, department) {
+    const identity = await authenticate(request);
+    await requireAdministrator(identity);
+
+    const payload = await readJson(request);
+    const imageData = typeof payload.image_data === 'string' ? payload.image_data : '';
+    if (imageData.length > maxGalleryImageDataLength) {
+        throw new ApiError(413, 'The compressed department photo is too large.');
+    }
+
+    const match = imageData.match(galleryImagePattern);
+    if (!match) throw new ApiError(400, 'Choose a JPEG or WebP department photo.');
+    const image = decodeBase64(match[2]);
+    if (image.length === 0 || !hasExpectedImageSignature(image, match[1])) {
+        throw new ApiError(400, 'The department photo does not match its image format.');
+    }
+
+    const sql = getSql(env);
+    await sql`
+        INSERT INTO public.department_card_photos (department, image_data, image_type, updated_at)
+        VALUES (${department}, ${match[2]}, ${match[1]}, now())
+        ON CONFLICT (department) DO UPDATE SET
+            image_data = EXCLUDED.image_data,
+            image_type = EXCLUDED.image_type,
+            updated_at = now()
+    `;
+    return jsonResponse({ saved: true, department });
+}
+
+async function removeDepartmentPhoto(request, env, department) {
+    const identity = await authenticate(request);
+    await requireAdministrator(identity);
+
+    const sql = getSql(env);
+    const rows = await sql`
+        DELETE FROM public.department_card_photos
+        WHERE department = ${department}
+        RETURNING department
+    `;
+    if (!rows[0]) throw new ApiError(404, 'The department photo was not found.');
+    return jsonResponse({ removed: true, department });
+}
+
 function getProfileUserId(path) {
     const match = path.match(/^\/profile\/([A-Za-z0-9_-]{1,128})$/);
     if (!match || !userIdPattern.test(match[1])) {
@@ -346,6 +427,22 @@ export default {
             const slideMatch = path.match(/^\/gallery\/([^/]+)$/);
             if (request.method === 'DELETE' && slideMatch) {
                 return await removeLandingSlide(request, env, slideMatch[1]);
+            }
+
+            if (request.method === 'GET' && path === '/department-photos') {
+                return await listDepartmentPhotos(env);
+            }
+
+            const departmentImageMatch = path.match(/^\/department-photos\/([^/]+)\/image$/);
+            if (request.method === 'GET' && departmentImageMatch) {
+                return await sendDepartmentPhoto(env, getDepartmentPhotoSlug(departmentImageMatch[1]));
+            }
+
+            const departmentPhotoMatch = path.match(/^\/department-photos\/([^/]+)$/);
+            if (departmentPhotoMatch) {
+                const department = getDepartmentPhotoSlug(departmentPhotoMatch[1]);
+                if (request.method === 'PUT') return await saveDepartmentPhoto(request, env, department);
+                if (request.method === 'DELETE') return await removeDepartmentPhoto(request, env, department);
             }
 
             if (path.startsWith('/profile/')) {

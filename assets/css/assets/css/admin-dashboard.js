@@ -17,9 +17,12 @@ import {
 
 import { isValidLogo } from './branding.js';
 import {
+    deleteLandingDepartmentPhoto,
     deleteLandingSlide,
+    loadLandingDepartmentPhotos,
     MAX_LANDING_SLIDES,
     subscribeToLandingSlides,
+    uploadLandingDepartmentPhoto,
     uploadLandingSlide
 } from '../../../landing-gallery.js';
 import './navigation.js';
@@ -63,12 +66,16 @@ const gallerySubmitButton = document.getElementById('admin-gallery-submit');
 const galleryMessage = document.getElementById('admin-gallery-message');
 const galleryCount = document.getElementById('admin-gallery-count');
 const galleryList = document.getElementById('admin-gallery-list');
+const departmentPhotoPanel = document.getElementById('admin-department-photo-panel');
+const departmentPhotoGrid = document.getElementById('admin-department-photo-grid');
+const departmentPhotoMessage = document.getElementById('admin-department-photo-message');
 let editingRecord = null;
 let staffRecords = [];
 let currentLogo = '';
 let selectedLogo = '';
 let gallerySlides = [];
 let stopWatchingGallery = null;
+const departmentPhotoPreviewUrls = new Set();
 
 const logoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const maxLogoBytes = 512 * 1024;
@@ -98,8 +105,10 @@ onAuthStateChanged(auth, async (user) => {
         addStaffButton.hidden = false;
         brandingPanel.hidden = false;
         galleryPanel.hidden = false;
+        departmentPhotoPanel.hidden = false;
         loadBrandingSettings();
         loadLandingGallery();
+        loadDepartmentPhotoManager();
         loadStaffDirectory();
     } catch (error) {
         console.error('Unable to verify administrator access:', error);
@@ -228,6 +237,213 @@ function loadLandingGallery() {
         gallerySubmitButton.disabled = true;
         showGalleryMessage('The slideshow requires a deployed Cloudflare Worker and a configured Neon database.', true);
     });
+}
+
+function showDepartmentPhotoMessage(message, isError = false) {
+    departmentPhotoMessage.textContent = message;
+    departmentPhotoMessage.classList.toggle('is-error', isError);
+    departmentPhotoMessage.hidden = !message;
+}
+
+function clearDepartmentPhotoPreviewUrls() {
+    departmentPhotoPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+    departmentPhotoPreviewUrls.clear();
+}
+
+function renderDepartmentPhotoManager(departments) {
+    departmentPhotoGrid.replaceChildren();
+
+    departments.forEach((department) => {
+        const card = document.createElement('article');
+        card.className = 'department-photo-card';
+
+        const heading = document.createElement('h4');
+        heading.className = 'department-photo-heading';
+        heading.textContent = department.label;
+
+        const preview = document.createElement('div');
+        preview.className = 'department-photo-preview';
+        const showSavedPhoto = () => {
+            preview.replaceChildren();
+            if (department.imageUrl) {
+                preview.classList.remove('department-photo-placeholder');
+                const image = document.createElement('img');
+                image.src = department.imageUrl;
+                image.alt = `${department.label} department photo`;
+                preview.append(image);
+            } else {
+                preview.classList.add('department-photo-placeholder');
+                preview.textContent = 'No photo uploaded';
+            }
+        };
+        showSavedPhoto();
+
+        const inputId = `admin-department-photo-${department.slug}`;
+        const field = document.createElement('div');
+        field.className = 'form-group department-photo-field';
+        const label = document.createElement('label');
+        label.htmlFor = inputId;
+        label.textContent = department.imageUrl ? 'Replace photo' : 'Choose photo';
+        const fileInput = document.createElement('input');
+        fileInput.id = inputId;
+        fileInput.className = 'form-control';
+        fileInput.type = 'file';
+        fileInput.accept = 'image/jpeg,image/png,image/webp';
+        field.append(label, fileInput);
+
+        const help = document.createElement('p');
+        help.className = 'branding-help';
+        help.textContent = 'JPEG, PNG, or WebP up to 5 MB. The image is compressed before upload.';
+
+        const message = document.createElement('p');
+        message.className = 'branding-message department-photo-card-message';
+        message.setAttribute('role', 'status');
+        message.setAttribute('aria-live', 'polite');
+        message.hidden = true;
+
+        const actions = document.createElement('div');
+        actions.className = 'department-photo-actions';
+        const saveButton = document.createElement('button');
+        saveButton.className = 'btn-primary';
+        saveButton.type = 'button';
+        saveButton.textContent = department.imageUrl ? 'Save replacement' : 'Save photo';
+        saveButton.disabled = true;
+        const removeButton = document.createElement('button');
+        removeButton.className = 'btn-secondary department-photo-remove';
+        removeButton.type = 'button';
+        removeButton.textContent = 'Remove';
+        removeButton.disabled = !department.imageUrl;
+        actions.append(saveButton, removeButton);
+
+        let selectedFile = null;
+        let previewUrl = '';
+        fileInput.addEventListener('change', () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                departmentPhotoPreviewUrls.delete(previewUrl);
+                previewUrl = '';
+            }
+            selectedFile = fileInput.files[0] || null;
+            if (!selectedFile) {
+                showSavedPhoto();
+                saveButton.disabled = true;
+                message.hidden = true;
+                return;
+            }
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedFile.type)) {
+                fileInput.value = '';
+                selectedFile = null;
+                showSavedPhoto();
+                message.textContent = 'Choose a JPEG, PNG, or WebP photo.';
+                message.classList.add('is-error');
+                message.hidden = false;
+                saveButton.disabled = true;
+                return;
+            }
+            if (selectedFile.size === 0 || selectedFile.size > 5 * 1024 * 1024) {
+                fileInput.value = '';
+                selectedFile = null;
+                showSavedPhoto();
+                message.textContent = 'Choose a photo larger than 0 bytes and no larger than 5 MB.';
+                message.classList.add('is-error');
+                message.hidden = false;
+                saveButton.disabled = true;
+                return;
+            }
+
+            previewUrl = URL.createObjectURL(selectedFile);
+            departmentPhotoPreviewUrls.add(previewUrl);
+            const image = document.createElement('img');
+            image.src = previewUrl;
+            image.alt = `${department.label} photo preview`;
+            preview.classList.remove('department-photo-placeholder');
+            preview.replaceChildren(image);
+            message.textContent = '';
+            message.classList.remove('is-error');
+            message.hidden = true;
+            saveButton.disabled = false;
+        });
+
+        saveButton.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            saveButton.disabled = true;
+            removeButton.disabled = true;
+            try {
+                await uploadLandingDepartmentPhoto(department.slug, selectedFile);
+                const refreshed = await loadDepartmentPhotoManager();
+                showDepartmentPhotoMessage(
+                    refreshed
+                        ? `${department.label} photo saved and shown on the public landing page.`
+                        : `${department.label} photo was saved, but the list could not be refreshed. Reload the dashboard.`,
+                    !refreshed
+                );
+            } catch (error) {
+                console.error(`Unable to save the ${department.label} department photo:`, error);
+                message.textContent = error.message || 'Unable to save this photo. Check your connection and try again.';
+                message.classList.add('is-error');
+                message.hidden = false;
+            } finally {
+                if (card.isConnected) {
+                    saveButton.disabled = !selectedFile;
+                    removeButton.disabled = !department.imageUrl;
+                }
+            }
+        });
+
+        removeButton.addEventListener('click', async () => {
+            if (!department.imageUrl) return;
+            if (!window.confirm(`Remove the ${department.label} photo from the public landing page?`)) return;
+            saveButton.disabled = true;
+            removeButton.disabled = true;
+            try {
+                await deleteLandingDepartmentPhoto(department.slug);
+                const refreshed = await loadDepartmentPhotoManager();
+                showDepartmentPhotoMessage(
+                    refreshed
+                        ? `${department.label} photo removed. The default card icon is shown again.`
+                        : `${department.label} photo was removed, but the list could not be refreshed. Reload the dashboard.`,
+                    !refreshed
+                );
+            } catch (error) {
+                console.error(`Unable to remove the ${department.label} department photo:`, error);
+                message.textContent = error.message || 'Unable to remove this photo. Check your connection and try again.';
+                message.classList.add('is-error');
+                message.hidden = false;
+            } finally {
+                if (card.isConnected) {
+                    saveButton.disabled = !selectedFile;
+                    removeButton.disabled = !department.imageUrl;
+                }
+            }
+        });
+
+        card.append(heading, preview, field, help, message, actions);
+        departmentPhotoGrid.append(card);
+    });
+}
+
+async function loadDepartmentPhotoManager() {
+    clearDepartmentPhotoPreviewUrls();
+    departmentPhotoGrid.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'staff-loading';
+    loading.textContent = 'Loading department photos...';
+    departmentPhotoGrid.append(loading);
+
+    try {
+        const departments = await loadLandingDepartmentPhotos();
+        renderDepartmentPhotoManager(departments);
+        return true;
+    } catch (error) {
+        console.error('Unable to load department card photos:', error);
+        departmentPhotoGrid.replaceChildren();
+        const errorMessage = document.createElement('p');
+        errorMessage.className = 'staff-empty-state';
+        errorMessage.textContent = 'Department photos could not be loaded. Check the Cloudflare Worker, Neon database, and your connection.';
+        departmentPhotoGrid.append(errorMessage);
+        showDepartmentPhotoMessage(error.message || 'Unable to load department photos.', true);
+        return false;
+    }
 }
 
 function readLogoFile(file) {

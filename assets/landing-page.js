@@ -1,5 +1,5 @@
 import './css/assets/css/branding.js';
-import { subscribeToLandingSlides } from './landing-gallery.js';
+import { loadLandingDepartmentPhotos, subscribeToLandingSlides } from './landing-gallery.js';
 
 const gallerySection = document.getElementById('district-gallery');
 const galleryCarousel = document.getElementById('gallery-showcase');
@@ -12,6 +12,10 @@ const previousButton = document.getElementById('gallery-previous');
 const nextButton = document.getElementById('gallery-next');
 const pauseButton = document.getElementById('gallery-pause');
 const reducedMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const departmentCards = new Map(
+    [...document.querySelectorAll('[data-department-card]')]
+        .map((card) => [card.dataset.departmentCard, card])
+);
 
 let slides = [];
 let currentIndex = 0;
@@ -94,6 +98,32 @@ function renderGallery(nextSlides) {
     syncAutoplay();
 }
 
+async function applyDepartmentCardPhotos() {
+    const departmentPhotos = await loadLandingDepartmentPhotos();
+    departmentPhotos.forEach(({ slug, label, imageUrl }) => {
+        if (!imageUrl) return;
+
+        const card = departmentCards.get(slug);
+        const symbol = card?.querySelector('.department-symbol');
+        if (!card || !symbol) {
+            console.error(`The ${label} department card is missing its photo container.`);
+            return;
+        }
+
+        const image = new Image();
+        image.className = 'department-photo';
+        image.alt = '';
+        image.addEventListener('load', () => {
+            symbol.replaceChildren(image);
+            card.classList.add('has-photo');
+        }, { once: true });
+        image.addEventListener('error', () => {
+            console.error(`Unable to load the ${label} department photo.`);
+        }, { once: true });
+        image.src = imageUrl;
+    });
+}
+
 previousButton.addEventListener('click', () => showSlide(currentIndex - 1, true));
 nextButton.addEventListener('click', () => showSlide(currentIndex + 1, true));
 pauseButton.addEventListener('click', () => {
@@ -124,4 +154,7 @@ reducedMotionPreference.addEventListener('change', syncAutoplay);
 
 subscribeToLandingSlides(renderGallery, (error) => {
     console.error('Unable to load district photos for the public landing page:', error);
+});
+void applyDepartmentCardPhotos().catch((error) => {
+    console.error('Unable to load department card photos for the public landing page:', error);
 });

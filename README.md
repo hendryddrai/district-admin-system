@@ -16,9 +16,15 @@ To enable the slideshow:
 3. From the `cloudflare` directory, set the Neon pooled connection string as a Worker secret with `npx.cmd wrangler secret put NEON_DATABASE_URL`. The CLI prompts for the value; do not put it in browser code or commit it.
 4. Deploy the Worker with `npm.cmd run deploy`. Wrangler prints its `workers.dev` URL; set that URL as `mediaApiUrl` in `assets/firebase-config.js` and publish the updated app code.
 
-The Worker verifies Firebase ID tokens and checks the caller's Firestore profile before allowing gallery uploads or deletes; only profiles with `role: admin` can manage gallery photos. Profile uploads and deletes are limited to the photo owner, and profile reads require Firebase sign-in. Public gallery changes are refreshed within 30 seconds. Cloudflare plan limits or charges may apply.
+The Worker verifies Firebase ID tokens and checks the caller's Firestore profile before allowing public gallery or department-photo uploads and deletes; only profiles with `role: admin` can manage these public images. Profile uploads and deletes are limited to the photo owner, and profile reads require Firebase sign-in. Public gallery changes are refreshed within 30 seconds. Cloudflare plan limits or charges may apply.
 
 Existing gallery rows and files previously stored in Supabase are not migrated automatically. Re-upload those photos through the Admin Dashboard. The old copies are not deleted automatically.
+
+## Public department card photos
+
+Administrators can upload, replace, or remove a photo for each of the Health, Education, Works & Infrastructure, and Finance & Planning cards in the **Department card photos** panel. The public landing page displays each saved image and retains its default icon when no photo is configured. Uploads are compressed in the browser, then stored in Neon by the Cloudflare Worker; only authenticated administrators can change them.
+
+Run `database/migrations/20261206000000_create_department_card_photos.sql` in Neon SQL Editor before deploying the Worker changes. The existing Worker URL and `NEON_DATABASE_URL` secret are reused; no additional Firebase rules or secrets are needed. JPEG, PNG, and WebP files up to 5 MB are accepted before compression.
 
 The district logo saved by an administrator is displayed on the public landing page and across district workspaces. The `settings/branding` document is publicly readable for this purpose, while only administrators can change it. Publish the updated `firestore.rules` for the landing page logo to appear.
 
