@@ -24,6 +24,17 @@
                     <span>Management Portal</span>
                 </span>
             </a>
+            <form id="site-search-form" class="site-search" role="search">
+                <label class="visually-hidden" for="site-search-input">Search public website content</label>
+                <div class="site-search-control">
+                    <input id="site-search-input" type="search" placeholder="Search this website" autocomplete="off" aria-controls="site-search-results" aria-expanded="false">
+                    <button class="site-search-submit" type="submit" aria-label="Search">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+                <p id="site-search-status" class="visually-hidden" role="status" aria-live="polite"></p>
+                <div id="site-search-results" class="site-search-results" role="region" aria-label="Search results" hidden></div>
+            </form>
             <nav class="primary-nav" aria-label="Main navigation">
                 <a href="#departments">Departments</a>
                 <a href="#how-it-works">How it works</a>

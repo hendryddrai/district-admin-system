@@ -1,4 +1,5 @@
 import './css/assets/css/branding.js';
+import './site-search.js';
 import { loadLandingDepartmentPhotos, subscribeToLandingSlides } from './landing-gallery.js';
 
 const gallerySection = document.getElementById('district-gallery');

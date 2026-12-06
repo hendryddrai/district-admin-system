@@ -3,7 +3,7 @@ A web-based District Administration Management System (DAMS) for managing staff 
 
 ## Public portal entry
 
-The root `index.html` is the public landing page. Staff can sign in or request an account through `login.html`; new account requests remain pending until an administrator reviews them. Department workspaces continue to require an approved account.
+The root `index.html` is the public landing page. Its header search covers the public landing-page content and staff sign-in/account-request information; private staff, department, and administrator records are not included. Staff can sign in or request an account through `login.html`; new account requests remain pending until an administrator reviews them. Department workspaces continue to require an approved account.
 
 ## Public landing page slideshow
 
