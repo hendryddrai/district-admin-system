@@ -45,6 +45,48 @@
                 </form>
             </section>
 
+            <section id="admin-contacts-panel" class="panel" aria-labelledby="admin-contacts-heading" hidden>
+                <div class="staff-heading">
+                    <div>
+                        <h3 id="admin-contacts-heading">District administrator contacts</h3>
+                        <p>Manage the public contact list shown on the landing page and in its footer. Only publish official contact details.</p>
+                    </div>
+                </div>
+                <form id="admin-contact-form" class="admin-contact-form">
+                    <div class="admin-contact-fields">
+                        <div class="form-group">
+                            <label for="admin-contact-name">Administrator name</label>
+                            <input id="admin-contact-name" class="form-control" maxlength="100" autocomplete="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-contact-title">Title</label>
+                            <input id="admin-contact-title" class="form-control" maxlength="100" placeholder="e.g. District Administrator" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-contact-phone">Official phone number</label>
+                            <input id="admin-contact-phone" class="form-control" type="tel" maxlength="40" pattern="[+0-9(). -]{1,40}">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-contact-email">Official email address</label>
+                            <input id="admin-contact-email" class="form-control" type="email" maxlength="254" autocomplete="email">
+                        </div>
+                        <div class="form-group admin-contact-address">
+                            <label for="admin-contact-address">Office address</label>
+                            <textarea id="admin-contact-address" class="form-control" rows="2" maxlength="300"></textarea>
+                        </div>
+                    </div>
+                    <p class="branding-help">Add a phone number or email address so visitors have a way to reach this administrator. Address is optional.</p>
+                    <p id="admin-contact-message" class="branding-message" role="status" aria-live="polite" hidden></p>
+                    <div class="branding-actions">
+                        <button id="admin-contact-submit" class="btn-primary" type="submit">Add contact</button>
+                        <button id="admin-contact-cancel" class="btn-secondary" type="button" hidden>Cancel edit</button>
+                    </div>
+                </form>
+                <div id="admin-contact-list" class="admin-contact-list">
+                    <p class="staff-loading">Loading district administrator contacts...</p>
+                </div>
+            </section>
+
             <section id="admin-gallery-panel" class="panel" aria-labelledby="admin-gallery-heading" hidden>
                 <div class="staff-heading">
                     <div>

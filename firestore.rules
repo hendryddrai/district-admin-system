@@ -10,6 +10,35 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function validDistrictAdministratorContact() {
+      return request.resource.data.keys().hasOnly([
+          'name', 'title', 'phone', 'email', 'address', 'created_at', 'updated_at', 'updated_by'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'title', 'phone', 'email', 'address', 'created_at', 'updated_at', 'updated_by'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 40
+        && request.resource.data.phone.matches('^[+0-9(). -]*$')
+        && (request.resource.data.phone.size() == 0
+          || request.resource.data.phone.matches('.*[0-9].*'))
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && (request.resource.data.email == ''
+          || request.resource.data.email.matches('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'))
+        && request.resource.data.address is string
+        && request.resource.data.address.size() <= 300
+        && (request.resource.data.phone.size() > 0 || request.resource.data.email.size() > 0)
+        && request.resource.data.updated_at == request.time
+        && request.resource.data.updated_by == request.auth.uid;
+    }
+
     function isApprovedDepartmentStaff(departmentName) {
       return isSignedIn()
         && departmentName in ['health', 'education', 'works', 'finance']
@@ -387,6 +416,19 @@ service cloud.firestore {
         && request.resource.data.updated_at == request.time
         && request.resource.data.updated_by == request.auth.uid;
       allow delete: if isAdmin() && settingId == 'branding';
+    }
+
+    match /settings/{settingId}/contacts/{contactId} {
+      allow read: if settingId == 'district-administrator-contacts';
+      allow create: if settingId == 'district-administrator-contacts'
+        && isAdmin()
+        && validDistrictAdministratorContact()
+        && request.resource.data.created_at == request.time;
+      allow update: if settingId == 'district-administrator-contacts'
+        && isAdmin()
+        && validDistrictAdministratorContact()
+        && request.resource.data.created_at == resource.data.created_at;
+      allow delete: if settingId == 'district-administrator-contacts' && isAdmin();
     }
 
   }

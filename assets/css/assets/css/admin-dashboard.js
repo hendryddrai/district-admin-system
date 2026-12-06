@@ -58,6 +58,17 @@ const logoPreview = document.getElementById('admin-logo-preview');
 const brandingMessage = document.getElementById('admin-branding-message');
 const saveLogoButton = document.getElementById('admin-save-logo');
 const removeLogoButton = document.getElementById('admin-remove-logo');
+const adminContactsPanel = document.getElementById('admin-contacts-panel');
+const adminContactsForm = document.getElementById('admin-contact-form');
+const adminContactName = document.getElementById('admin-contact-name');
+const adminContactTitle = document.getElementById('admin-contact-title');
+const adminContactPhone = document.getElementById('admin-contact-phone');
+const adminContactEmail = document.getElementById('admin-contact-email');
+const adminContactAddress = document.getElementById('admin-contact-address');
+const adminContactMessage = document.getElementById('admin-contact-message');
+const adminContactSubmit = document.getElementById('admin-contact-submit');
+const adminContactCancel = document.getElementById('admin-contact-cancel');
+const adminContactList = document.getElementById('admin-contact-list');
 const galleryPanel = document.getElementById('admin-gallery-panel');
 const galleryForm = document.getElementById('admin-gallery-form');
 const galleryFileInput = document.getElementById('admin-gallery-file');
@@ -69,12 +80,15 @@ const galleryList = document.getElementById('admin-gallery-list');
 const departmentPhotoPanel = document.getElementById('admin-department-photo-panel');
 const departmentPhotoGrid = document.getElementById('admin-department-photo-grid');
 const departmentPhotoMessage = document.getElementById('admin-department-photo-message');
+const districtContactsCollection = collection(db, 'settings', 'district-administrator-contacts', 'contacts');
 let editingRecord = null;
 let staffRecords = [];
 let currentLogo = '';
 let selectedLogo = '';
 let gallerySlides = [];
 let stopWatchingGallery = null;
+let stopWatchingContacts = null;
+let editingContactId = '';
 const departmentPhotoPreviewUrls = new Set();
 
 const logoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -104,9 +118,11 @@ onAuthStateChanged(auth, async (user) => {
         adminUserDisplay.textContent = `${profile.data().fullname || user.email} (ADMIN)`;
         addStaffButton.hidden = false;
         brandingPanel.hidden = false;
+        adminContactsPanel.hidden = false;
         galleryPanel.hidden = false;
         departmentPhotoPanel.hidden = false;
         loadBrandingSettings();
+        loadDistrictAdministratorContacts();
         loadLandingGallery();
         loadDepartmentPhotoManager();
         loadStaffDirectory();
@@ -238,6 +254,217 @@ function loadLandingGallery() {
         showGalleryMessage('The slideshow requires a deployed Cloudflare Worker and a configured Neon database.', true);
     });
 }
+
+function showAdminContactMessage(message, isError = false) {
+    adminContactMessage.textContent = message;
+    adminContactMessage.classList.toggle('is-error', isError);
+    adminContactMessage.hidden = !message;
+}
+
+function resetAdminContactForm() {
+    adminContactsForm.reset();
+    editingContactId = '';
+    adminContactSubmit.textContent = 'Add contact';
+    adminContactCancel.hidden = true;
+    showAdminContactMessage('');
+}
+
+function appendAdminContactDetail(details, label, value, href = '') {
+    if (!value) return;
+
+    const row = document.createElement('p');
+    const labelElement = document.createElement('strong');
+    labelElement.textContent = `${label}: `;
+    row.append(labelElement);
+    if (href) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.textContent = value;
+        row.append(link);
+    } else {
+        row.append(document.createTextNode(value));
+    }
+    details.append(row);
+}
+
+function renderAdminContactList(contacts) {
+    adminContactList.replaceChildren();
+    if (contacts.length === 0) {
+        const emptyState = document.createElement('p');
+        emptyState.className = 'staff-empty-state';
+        emptyState.textContent = 'No district administrator contacts have been added yet.';
+        adminContactList.append(emptyState);
+        return;
+    }
+
+    contacts.forEach((contact) => {
+        const card = document.createElement('article');
+        card.className = 'admin-contact-card';
+
+        const details = document.createElement('div');
+        details.className = 'admin-contact-card-details';
+        const name = document.createElement('h4');
+        name.textContent = contact.name;
+        const title = document.createElement('p');
+        title.className = 'admin-contact-card-title';
+        title.textContent = contact.title;
+        details.append(name, title);
+        appendAdminContactDetail(details, 'Phone', contact.phone, contact.phone ? `tel:${contact.phone.replace(/[^0-9+*#]/g, '')}` : '');
+        appendAdminContactDetail(details, 'Email', contact.email, contact.email ? `mailto:${contact.email}` : '');
+        appendAdminContactDetail(details, 'Address', contact.address);
+
+        const actions = document.createElement('div');
+        actions.className = 'admin-contact-card-actions';
+        const editButton = document.createElement('button');
+        editButton.className = 'btn-secondary';
+        editButton.type = 'button';
+        editButton.textContent = 'Edit';
+        editButton.addEventListener('click', () => {
+            editingContactId = contact.id;
+            adminContactName.value = contact.name;
+            adminContactTitle.value = contact.title;
+            adminContactPhone.value = contact.phone;
+            adminContactEmail.value = contact.email;
+            adminContactAddress.value = contact.address;
+            adminContactSubmit.textContent = 'Save changes';
+            adminContactCancel.hidden = false;
+            showAdminContactMessage(`Editing ${contact.name}.`);
+            adminContactName.focus();
+            adminContactsForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        const removeButton = document.createElement('button');
+        removeButton.className = 'btn-secondary admin-contact-remove';
+        removeButton.type = 'button';
+        removeButton.textContent = 'Remove';
+        removeButton.addEventListener('click', async () => {
+            if (!window.confirm(`Remove ${contact.name} from the public contact list?`)) return;
+            removeButton.disabled = true;
+            try {
+                await deleteDoc(doc(districtContactsCollection, contact.id));
+                if (editingContactId === contact.id) resetAdminContactForm();
+                showAdminContactMessage(`${contact.name} was removed from the public contact list.`);
+            } catch (error) {
+                console.error(`Unable to remove ${contact.name} from the public contact list:`, error);
+                showAdminContactMessage(error.message || 'Unable to remove this contact. Check administrator permissions and try again.', true);
+                removeButton.disabled = false;
+            }
+        });
+        actions.append(editButton, removeButton);
+        card.append(details, actions);
+        adminContactList.append(card);
+    });
+}
+
+function loadDistrictAdministratorContacts() {
+    if (stopWatchingContacts) stopWatchingContacts();
+    adminContactList.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'staff-loading';
+    loading.textContent = 'Loading district administrator contacts...';
+    adminContactList.append(loading);
+
+    stopWatchingContacts = onSnapshot(districtContactsCollection, (snapshot) => {
+        try {
+            const contacts = snapshot.docs.map((contactSnapshot) => {
+                const data = contactSnapshot.data();
+                const contact = {
+                    id: contactSnapshot.id,
+                    name: data.name,
+                    title: data.title,
+                    phone: data.phone,
+                    email: data.email,
+                    address: data.address
+                };
+                if (typeof contact.name !== 'string'
+                    || typeof contact.title !== 'string'
+                    || typeof contact.phone !== 'string'
+                    || typeof contact.email !== 'string'
+                    || typeof contact.address !== 'string') {
+                    throw new Error('A saved administrator contact has invalid details.');
+                }
+                return contact;
+            });
+            contacts.sort((left, right) => left.name.localeCompare(right.name));
+            renderAdminContactList(contacts);
+        } catch (error) {
+            console.error('Unable to render district administrator contacts:', error);
+            adminContactList.replaceChildren();
+            const errorMessage = document.createElement('p');
+            errorMessage.className = 'staff-empty-state';
+            errorMessage.textContent = 'A saved contact could not be displayed. Review the contact data or remove the invalid entry.';
+            adminContactList.append(errorMessage);
+            showAdminContactMessage(error.message || 'Contact details are invalid.', true);
+        }
+    }, (error) => {
+        console.error('Unable to load district administrator contacts:', error);
+        adminContactList.replaceChildren();
+        const errorMessage = document.createElement('p');
+        errorMessage.className = 'staff-empty-state';
+        errorMessage.textContent = 'Contacts could not be loaded. Check your connection and publish the latest Firestore rules.';
+        adminContactList.append(errorMessage);
+        showAdminContactMessage('Unable to load the public contact list.', true);
+    });
+}
+
+adminContactsForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = adminContactName.value.trim();
+    const title = adminContactTitle.value.trim();
+    const phone = adminContactPhone.value.trim();
+    const email = adminContactEmail.value.trim();
+    const address = adminContactAddress.value.trim();
+
+    if (!name || !title) {
+        showAdminContactMessage('Enter the administrator name and title.', true);
+        return;
+    }
+    if (!phone && !email) {
+        showAdminContactMessage('Add an official phone number or email address so visitors can reach this administrator.', true);
+        return;
+    }
+    if (phone && (!/^[+0-9(). -]{1,40}$/.test(phone) || !/\d/.test(phone))) {
+        showAdminContactMessage('Enter a valid phone number using digits, spaces, parentheses, plus signs, dots, or hyphens.', true);
+        return;
+    }
+    if (!auth.currentUser) {
+        showAdminContactMessage('Sign in as an administrator to manage public contacts.', true);
+        return;
+    }
+
+    adminContactSubmit.disabled = true;
+    adminContactCancel.disabled = true;
+    try {
+        const contactData = {
+            name,
+            title,
+            phone,
+            email,
+            address,
+            updated_at: serverTimestamp(),
+            updated_by: auth.currentUser.uid
+        };
+        if (editingContactId) {
+            await updateDoc(doc(districtContactsCollection, editingContactId), contactData);
+        } else {
+            await addDoc(districtContactsCollection, {
+                ...contactData,
+                created_at: serverTimestamp()
+            });
+        }
+        const message = editingContactId ? `${name} was updated.` : `${name} was added to the public contact list.`;
+        resetAdminContactForm();
+        showAdminContactMessage(message);
+    } catch (error) {
+        console.error('Unable to save district administrator contact:', error);
+        showAdminContactMessage(error.message || 'Unable to save this contact. Check administrator permissions and try again.', true);
+    } finally {
+        adminContactSubmit.disabled = false;
+        adminContactCancel.disabled = false;
+    }
+});
+
+adminContactCancel.addEventListener('click', resetAdminContactForm);
 
 function showDepartmentPhotoMessage(message, isError = false) {
     departmentPhotoMessage.textContent = message;

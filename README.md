@@ -26,6 +26,12 @@ Administrators can upload, replace, or remove a photo for each of the Health, Ed
 
 Run `database/migrations/20261206000000_create_department_card_photos.sql` in Neon SQL Editor before deploying the Worker changes. The existing Worker URL and `NEON_DATABASE_URL` secret are reused; no additional Firebase rules or secrets are needed. JPEG, PNG, and WebP files up to 5 MB are accepted before compression.
 
+## District administrator contacts
+
+The public landing page displays district administrator names, titles, official phone numbers, email addresses, and office addresses in a contact section and the footer. Administrators can add, edit, or remove entries in the Admin Dashboard. Only the contact details an administrator chooses to publish are visible to visitors.
+
+Publish the updated `firestore.rules` to Firebase to enable public contact reads and administrator-only contact management. From the repository root, run `firebase.cmd deploy --only firestore:rules --project dams-b3e97`. The contacts are stored in the `settings/district-administrator-contacts/contacts` Firestore subcollection; no database migration is required.
+
 The district logo saved by an administrator is displayed on the public landing page and across district workspaces. The `settings/branding` document is publicly readable for this purpose, while only administrators can change it. Publish the updated `firestore.rules` for the landing page logo to appear.
 
 ## Profile photo storage (Neon)

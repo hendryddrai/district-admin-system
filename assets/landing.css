@@ -829,6 +829,84 @@ a:focus-visible {
     color: var(--green-dark);
 }
 
+.contact-section {
+    padding-block: 78px 84px;
+    background: #edf3ee;
+}
+
+.contact-section .section-heading {
+    margin-bottom: 28px;
+}
+
+.administrator-contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+.administrator-contact-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #dfe8e0;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgb(37 64 49 / 5%);
+}
+
+.administrator-contact-card h3 {
+    margin: 0 0 4px;
+    color: var(--ink);
+    font-size: 1rem;
+}
+
+.administrator-contact-title {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 0.84rem;
+}
+
+.administrator-contact-details,
+.footer-contact-details {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+}
+
+.administrator-contact-details > div,
+.footer-contact-details > div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.administrator-contact-details dt {
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.administrator-contact-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+}
+
+.administrator-contact-details a,
+.footer-contact-details a {
+    color: var(--green-dark);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.contact-empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.86rem;
+}
+
 .process-steps {
     display: grid;
     align-content: center;
@@ -921,7 +999,7 @@ a:focus-visible {
 
 .footer-inner {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 24px;
 }
@@ -944,10 +1022,62 @@ a:focus-visible {
     font-size: 0.66rem;
 }
 
-.footer-inner > p {
-    margin: 0;
+.footer-contact-area {
+    width: min(660px, 65%);
+    margin-left: auto;
+}
+
+.footer-contact-area > p {
+    margin: 0 0 8px;
     color: var(--muted);
     font-size: 0.73rem;
+}
+
+.footer-district-contacts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px 18px;
+}
+
+.footer-contact-card {
+    min-width: 0;
+    font-size: 0.72rem;
+}
+
+.footer-contact-card h3 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.76rem;
+}
+
+.footer-contact-title {
+    margin: 1px 0 5px;
+    color: var(--muted);
+}
+
+.footer-contact-details {
+    gap: 2px;
+}
+
+.footer-contact-details > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.footer-contact-details dt {
+    color: var(--muted);
+    font-weight: 650;
+}
+
+.footer-contact-details dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.footer-contact-area .contact-empty {
+    font-size: 0.72rem;
 }
 
 @media (max-width: 900px) {
@@ -1156,6 +1286,11 @@ a:focus-visible {
         align-items: flex-start;
         flex-direction: column;
         gap: 13px;
+    }
+
+    .footer-contact-area {
+        width: 100%;
+        margin-left: 0;
     }
 }
 
